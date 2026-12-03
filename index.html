@@ -262,12 +262,61 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   .nav{gap:6px}.nav .btn{padding:11px 12px;font-size:14px}
   .rh .seg{min-width:100%}
 }
+/* startup splash & attribution */
+#splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:var(--bg);transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+#splash::before,#splash::after{content:"";position:absolute;width:54vmax;height:54vmax;border-radius:50%;opacity:var(--blob);pointer-events:none}
+#splash::before{background:radial-gradient(circle,var(--b1),transparent 66%);top:-22vmax;left:-16vmax}
+#splash::after{background:radial-gradient(circle,var(--b2),transparent 66%);bottom:-24vmax;right:-16vmax}
+#splash.out{opacity:0;transform:scale(1.03);pointer-events:none}
+.sp-box{position:relative;width:100%;max-width:440px;padding:30px 26px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;animation:spIn .65s cubic-bezier(.2,.85,.25,1) backwards}
+@keyframes spIn{from{opacity:0;transform:translateY(22px) scale(.95)}}
+.sp-badge-wrap{position:relative;width:82px;height:82px;display:grid;place-items:center;margin-bottom:2px}
+.sp-ring{position:absolute;inset:-6px;border-radius:26px;border:2px dashed color-mix(in srgb,var(--acc) 55%,transparent);animation:spSpin 12s linear infinite}
+@keyframes spSpin{to{transform:rotate(360deg)}}
+.sp-badge{width:74px;height:74px;border-radius:22px;display:grid;place-items:center;font:800 30px Sora,sans-serif;color:var(--on-acc);background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 14px 36px color-mix(in srgb,var(--acc) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.35);animation:spPulse 2s ease-in-out infinite alternate}
+@keyframes spPulse{from{transform:scale(.97)}to{transform:scale(1.04)}}
+.sp-title{font:800 26px/1.2 Sora,sans-serif;letter-spacing:-.02em}
+.sp-sub{font-size:13px;color:var(--mut);margin-top:-6px}
+.sp-term{width:100%;text-align:left;padding:13px 15px;border-radius:15px;background:var(--code);border:1px solid var(--line);font:500 12.5px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace;direction:ltr}
+.sp-term .ln{display:block;opacity:0;transform:translateX(-6px);animation:spLn .38s ease-out forwards}
+.sp-term .ln:nth-child(1){animation-delay:.12s}
+.sp-term .ln:nth-child(2){animation-delay:.38s}
+.sp-term .ln:nth-child(3){animation-delay:.68s}
+@keyframes spLn{to{opacity:1;transform:none}}
+.sp-bar{width:100%;height:6px;border-radius:99px;background:var(--code);border:1px solid var(--line);overflow:hidden}
+.sp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));animation:spLoad 1.75s cubic-bezier(.25,.8,.25,1) forwards}
+@keyframes spLoad{to{width:100%}}
+.sp-by{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-size:12.5px;color:var(--mut);margin-top:2px;animation:spLn .45s ease-out .55s backwards}
+.sp-by b{color:var(--ink);font-weight:700;background:linear-gradient(120deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sp-skip{font-size:11.5px;color:var(--mut);opacity:.72;margin-top:2px}
+.credit{margin-top:28px;padding:12px 16px;text-align:center;font-size:13px;color:var(--mut);display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.credit b{color:var(--ink);font-weight:700}
+.still #splash .sp-term .ln{opacity:1;transform:none}
+.still #splash .sp-bar i{width:100%}
 /* motion off */
 .still *,.still *::before,.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .still .toast{opacity:1}
 </style>
 </head>
 <body>
+<div id="splash" role="dialog" aria-label="Loading C# MCQ Quiz">
+  <div class="glass sp-box">
+    <div class="sp-badge-wrap" aria-hidden="true">
+      <div class="sp-ring"></div>
+      <div class="sp-badge">C#</div>
+    </div>
+    <div class="sp-title">C# MCQ Quiz</div>
+    <div class="sp-sub">Programming Language (CSE 141)</div>
+    <div class="sp-term" aria-hidden="true">
+      <span class="ln"><span class="t-k">using</span> System;</span>
+      <span class="ln"><span class="t-k">var</span> app = <span class="t-k">new</span> <span class="t-n">QuizEngine</span>();</span>
+      <span class="ln">app.Run(<span class="t-s">"Ready!"</span>);<span class="caret"></span></span>
+    </div>
+    <div class="sp-bar" aria-hidden="true"><i></i></div>
+    <div class="sp-by">Made by <b>MohamedElshora</b></div>
+    <div class="sp-skip">Click anywhere to continue</div>
+  </div>
+</div>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
   <header class="glass bar">
@@ -278,6 +327,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <button class="ib" id="set" data-act="settings" title="Settings" aria-label="Settings"></button>
   </header>
   <main id="app"></main>
+  <footer class="credit">Made by <b>MohamedElshora</b></footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -1536,6 +1586,7 @@ function settings(){
     <label class="field"><span>Volume</span><input type="range" min="0" max="100" value="${U.vol}" data-vol></label>
     <label class="sw">Animations<input type="checkbox" data-ui="motion" ${U.motion?'checked':''}></label>
     <label class="sw">Go to next question automatically<input type="checkbox" data-ui="auto" ${U.auto?'checked':''}></label>
+    <p style="text-align:center;font-size:12.5px;color:var(--mut);padding-top:10px;border-top:1px solid var(--line)">Made by <b style="color:var(--ink)">MohamedElshora</b></p>
   </div>`);
   w.addEventListener('click',e=>{const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('.th').forEach(x=>x.setAttribute('aria-pressed',x===b))});
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!U.motion)stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
@@ -1868,10 +1919,28 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft')goTo(S.i-1);
 });
 
+function initSplash(){
+  const sp=$('#splash');if(!sp)return;
+  let done=false;
+  const dismiss=()=>{
+    if(done)return;done=true;
+    sp.classList.add('out');
+    if(U.motion)burst(innerWidth/2,innerHeight/2,24,7);
+    setTimeout(()=>sp.remove(),560);
+  };
+  sp.addEventListener('click',dismiss);
+  document.addEventListener('keydown',function onK(e){
+    if(done){document.removeEventListener('keydown',onK);return}
+    if(['Escape','Enter',' '].includes(e.key)){e.preventDefault();dismiss();document.removeEventListener('keydown',onK)}
+  });
+  setTimeout(dismiss,U.motion?1950:400);
+}
+
 /* ---------- start ---------- */
 S.prog=loadProg();loadPrefs();applyUI();
 $('#set').innerHTML=icon('gear');$('#thm').innerHTML=icon('palette');
 render();
+initSplash();
 </script>
 </body>
 </html>
