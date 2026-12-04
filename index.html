@@ -1561,6 +1561,9 @@ html.lite :is(.bar,.dock,.abar,.qhead,.launch,.anchor,.card,.glass,.qcard,.qt,.p
 html.lite :is(.dock,.dock.glass,.bar,.qhead,.abar,.abar.glass,.sg,.toast){background:var(--solid,var(--canvas))!important}
 html.lite :is(.stamp,.metric b .od){mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}
 html.lite,html.lite body{scroll-behavior:auto!important}
+/* Full mode: big cards sit on soft gradients, so blurring behind them adds nothing you can see but costs a lot of GPU. Blur stays on the small overlays. */
+html:not(.lite) :is(.glass,.qcard,.qt,.topt,.anchor,.launch):not(.bar,.qhead,.dock,.abar,.modal,.sx,.pop,.spop,.toast){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html:not(.lite) .ov{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(3,4,16,.64)}
 html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!important}
 /* lite mode: flat painting, no extra full-screen layers */
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
@@ -1593,7 +1596,7 @@ html.lite #qintro .qi-aurora{filter:none!important;display:none}
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261205-e</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261205-f</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -2874,10 +2877,10 @@ const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationF
 const FXD=()=>Math.min(2,devicePixelRatio||1);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-const U={lite:matchMedia('(hover:none),(pointer:coarse)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=2),liteV:2,fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+const U={autoQ:true,lite:matchMedia('(hover:none),(pointer:coarse)').matches||(navigator.deviceMemory>0&&navigator.deviceMemory<=2),liteV:2,fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
-  for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
+  for(const k of ['sound','motion','auto','strip','isound','autoQ'])if(typeof r[k]==='boolean')U[k]=r[k];
   if(r.liteV===2&&typeof r.lite==='boolean')U.lite=r.lite;
   if(r.vol>=0&&r.vol<=100)U.vol=+r.vol;
   if(Number.isInteger(r.fs)&&r.fs>=0&&r.fs<=4)U.fs=r.fs;
@@ -2984,7 +2987,7 @@ function settings(){
   </div>`);
   w.querySelector('[data-replay]').addEventListener('click',()=>{closeOv();playIntro(true)});
   w.addEventListener('click',e=>{const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
-  w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if((k==='motion'||k==='lite')&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
+  w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;if(k==='lite')U.autoQ=false;saveUI();applyUI();if((k==='motion'||k==='lite')&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
 function setTheme(n){U.theme=n;saveUI();applyUI();SFX.pick()}
@@ -3852,6 +3855,18 @@ function runV17(root,dismiss,setRaf){
   let t0=null;const frame=now=>{if(!root.isConnected||root.classList.contains('out'))return;if(t0===null)t0=now;const t=now-t0;paint(Math.min(1,t/2400),t);if(t>=3100){dismiss(false);return}setRaf(requestAnimationFrame(frame))};
   setRaf(requestAnimationFrame(frame));
 }
+/* ---- adaptive quality: if full mode cannot hold a usable frame rate, switch to Lite automatically (once) ---- */
+(()=>{let on=0,last=0,n=0,slow=0,rounds=0,lastAct=0;
+  const idle=()=>document.hidden||(typeof INTRO!=='undefined'&&INTRO);
+  const degrade=()=>{on=0;if(LITE())return;U.lite=true;U.autoQ=false;saveUI();applyUI();stopFx();toast('Switched to Lite mode because this device was struggling. You can turn Lite off in Settings.')};
+  const frame=t=>{if(!on)return;
+    if(last){const d=t-last;if(d<250&&!idle()){n++;if(d>42)slow++}}last=t;
+    if(n>=100){const bad=slow/n>.4;n=0;slow=0;if(bad){degrade();return}if(++rounds>=4){on=0;return}}
+    if(performance.now()-lastAct>600){on=0;last=0;return}
+    requestAnimationFrame(frame)};
+  const poke=()=>{lastAct=performance.now();if(on||rounds>=4||LITE()||U.autoQ===false)return;on=1;last=0;requestAnimationFrame(frame)};
+  addEventListener('scroll',poke,{passive:true});addEventListener('pointerdown',poke,{passive:true});addEventListener('keydown',poke,{passive:true});
+})();
 playIntro(false);
 
 </script>
