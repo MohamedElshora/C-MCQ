@@ -1554,6 +1554,15 @@ h1 em,h2 em{background:linear-gradient(100deg,var(--accent),var(--pink));-webkit
 
 /* touch devices: no blurred glass or drifting full-screen layers (they corrupt the GPU output on some phones) */
 @media (hover:none),(pointer:coarse){*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}.bg,body::before,#splash::before,#splash::after,#qintro .qi-aurora{display:none!important}}
+@media (hover:none),(pointer:coarse){
+.sg,.launch,.hc .launch,.rail{position:static!important}
+.launch,.hc .launch,.anchor,.card{transform:none!important;translate:none!important;transform-style:flat!important;perspective:none!important}
+.rv{content-visibility:visible!important;contain-intrinsic-size:none!important}
+.bar,.dock,.abar,.qhead,.launch,.anchor,.card,.glass,.qcard,.qt,.pop,.spop,.modal,.toast,.sx,.opt,.btn{box-shadow:none!important;transition:none!important}
+.dock,.dock.glass,.bar,.qhead,.abar,.abar.glass,.sg,.toast{background:var(--solid,var(--canvas))!important}
+.stamp,.metric b .od{mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}
+html,body{scroll-behavior:auto!important}
+}
 html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!important}
 /* lite mode: flat painting, no extra full-screen layers */
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
