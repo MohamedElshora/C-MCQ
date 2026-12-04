@@ -1554,17 +1554,15 @@ h1 em,h2 em{background:linear-gradient(100deg,var(--accent),var(--pink));-webkit
 #splash.gated>.sp-box,#qintro.gated>:not(.gate){display:none!important}
 
 
-/* touch devices: no blurred glass or drifting full-screen layers (they corrupt the GPU output on some phones) */
-@media (hover:none),(pointer:coarse){*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}.bg,body::before,#splash::before,#splash::after,#qintro .qi-aurora{display:none!important}}
-@media (hover:none),(pointer:coarse){
-.sg,.launch,.hc .launch,.rail{position:static!important}
-.launch,.hc .launch,.anchor,.card{transform:none!important;translate:none!important;transform-style:flat!important;perspective:none!important}
-.rv{content-visibility:visible!important;contain-intrinsic-size:none!important}
-.bar,.dock,.abar,.qhead,.launch,.anchor,.card,.glass,.qcard,.qt,.pop,.spop,.modal,.toast,.sx,.opt,.btn{box-shadow:none!important;transition:none!important}
-.dock,.dock.glass,.bar,.qhead,.abar,.abar.glass,.sg,.toast{background:var(--solid,var(--canvas))!important}
-.stamp,.metric b .od{mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}
-html,body{scroll-behavior:auto!important}
-}
+/* Lite mode (on by default on phones, can be switched off in Settings): flat painting that avoids GPU glitches on some phones */
+html.lite #splash::before,html.lite #splash::after{display:none!important}
+html.lite :is(.sg,.launch,.rail){position:static!important}
+html.lite :is(.launch,.anchor,.card){transform:none!important;translate:none!important;transform-style:flat!important;perspective:none!important}
+html.lite .rv{content-visibility:visible!important;contain-intrinsic-size:none!important}
+html.lite :is(.bar,.dock,.abar,.qhead,.launch,.anchor,.card,.glass,.qcard,.qt,.pop,.spop,.modal,.toast,.sx,.opt,.btn){box-shadow:none!important;transition:none!important}
+html.lite :is(.dock,.dock.glass,.bar,.qhead,.abar,.abar.glass,.sg,.toast){background:var(--solid,var(--canvas))!important}
+html.lite :is(.stamp,.metric b .od){mix-blend-mode:normal!important;-webkit-mask-image:none!important;mask-image:none!important}
+html.lite,html.lite body{scroll-behavior:auto!important}
 html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!important}
 /* lite mode: flat painting, no extra full-screen layers */
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
@@ -1581,7 +1579,7 @@ html.lite .bar::before{display:none!important}
 html.lite #qintro .qi-aurora{filter:none!important;display:none}
 
 </style>
-<script>var FONTS={"classic": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap", "fusion": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap", "editorial": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"};function loadFonts(l){if(document.getElementById('f-'+l))return;var e=document.createElement('link');e.id='f-'+l;e.rel='stylesheet';e.href=FONTS[l];document.head.appendChild(e)}</script><script>try{document.documentElement.classList.toggle('lite',(function(){try{var r=JSON.parse(localStorage.getItem('csq-ui'))||{};if(typeof r.lite==='boolean')return r.lite}catch(e){}return matchMedia('(hover:none),(pointer:coarse)').matches})());var t=(JSON.parse(localStorage.getItem('csq-ui'))||{}).theme||'aurora';document.documentElement.dataset.theme=t;var c=/^(aurora|ocean|sunset|forest|midnight|daylight)$/.test(t),f=t==='fusion',m={'css-ed':!c,'css-bridge':c,'css-classic':c,'css-cfix':c,'css-fusion':f};for(var i in m)document.getElementById(i).media=m[i]?'all':'not all';var LK=c?'classic':f?'fusion':'editorial';document.documentElement.dataset.look=LK;loadFonts(LK)}catch(e){}</script>
+<script>var FONTS={"classic": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap", "fusion": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap", "editorial": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"};function loadFonts(l){if(document.getElementById('f-'+l))return;var e=document.createElement('link');e.id='f-'+l;e.rel='stylesheet';e.href=FONTS[l];document.head.appendChild(e)}</script><script>try{document.documentElement.classList.toggle('lite',(function(){try{var r=JSON.parse(localStorage.getItem('csq-ui'))||{};if(r.liteV===2&&typeof r.lite==='boolean')return r.lite}catch(e){}return matchMedia('(hover:none),(pointer:coarse)').matches})());var t=(JSON.parse(localStorage.getItem('csq-ui'))||{}).theme||'aurora';document.documentElement.dataset.theme=t;var c=/^(aurora|ocean|sunset|forest|midnight|daylight)$/.test(t),f=t==='fusion',m={'css-ed':!c,'css-bridge':c,'css-classic':c,'css-cfix':c,'css-fusion':f};for(var i in m)document.getElementById(i).media=m[i]?'all':'not all';var LK=c?'classic':f?'fusion':'editorial';document.documentElement.dataset.look=LK;loadFonts(LK)}catch(e){}</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1597,7 +1595,7 @@ html.lite #qintro .qi-aurora{filter:none!important;display:none}
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261204-lite</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261204-b</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -2874,13 +2872,14 @@ let CUR=null;
 function applyLook(){const l=look(),on={'css-ed':l!=='classic','css-bridge':l==='classic','css-classic':l==='classic','css-cfix':l==='classic','css-fusion':l==='fusion'};
   for(const id in on){const m=on[id]?'all':'not all',e=document.getElementById(id);if(e.media!==m)e.media=m}
   document.documentElement.dataset.look=l;loadFonts(l)}
-const COARSE=matchMedia('(hover:none),(pointer:coarse)').matches,LITE=()=>COARSE||!!U.lite;
+const LITE=()=>!!U.lite;
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-const U={lite:matchMedia('(hover:none),(pointer:coarse)').matches,fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+const U={lite:matchMedia('(hover:none),(pointer:coarse)').matches,liteV:2,fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
-  for(const k of ['sound','motion','auto','strip','isound','lite'])if(typeof r[k]==='boolean')U[k]=r[k];
+  for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
+  if(r.liteV===2&&typeof r.lite==='boolean')U.lite=r.lite;
   if(r.vol>=0&&r.vol<=100)U.vol=+r.vol;
   if(Number.isInteger(r.fs)&&r.fs>=0&&r.fs<=4)U.fs=r.fs;
   if(r.mode==='exam'||r.mode==='practice')U.mode=r.mode;
@@ -2979,7 +2978,7 @@ function settings(){
     <div class="sw"><span>Text size</span>${stepper()}</div>
     <label class="sw">Animations<input type="checkbox" data-ui="motion" ${U.motion?'checked':''}></label>
     <label class="sw">Go to next question automatically<input type="checkbox" data-ui="auto" ${U.auto?'checked':''}></label>
-    <label class="sw">Lite mode (always on for phones)<input type="checkbox" data-ui="lite" ${LITE()?'checked':''} ${COARSE?'disabled':''}></label>
+    <label class="sw">Lite mode (on by default on phones)<input type="checkbox" data-ui="lite" ${LITE()?'checked':''}></label>
     <label class="sw">Startup animation sound<input type="checkbox" data-ui="isound" ${U.isound?'checked':''}></label>
     <button class="btn" data-replay>Replay startup animation</button>
     <p class="by">Made by <b>MohamedElshora</b> · v3</p>
