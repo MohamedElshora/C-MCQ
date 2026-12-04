@@ -1552,6 +1552,18 @@ h1 em,h2 em{background:linear-gradient(100deg,var(--accent),var(--pink));-webkit
 @keyframes gp{from{box-shadow:0 0 0 0 rgba(150,130,252,.6)}to{box-shadow:0 0 0 18px rgba(150,130,252,0)}}
 #splash.gated>.sp-box,#qintro.gated>:not(.gate){display:none!important}
 
+
+/* phones: no live blur or extra GPU layers, which corrupt the screen on some mobile GPUs */
+@media (hover:none),(pointer:coarse){
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
+.bg i{animation:none!important}
+body{background-attachment:scroll!important}
+.card,.anchor,.launch{transform-style:flat!important}
+.card{transform:none!important}
+html .bar,html .dock.glass,html .abar.glass,html .qhead,html .pop,html .spop,html .modal,html .sx,html .toast{background:var(--solid,var(--canvas))!important}
+html .bar::before{background:var(--canvas)!important}
+}
+
 </style>
 <script>try{var t=(JSON.parse(localStorage.getItem('csq-ui'))||{}).theme||'aurora';document.documentElement.dataset.theme=t;var c=/^(aurora|ocean|sunset|forest|midnight|daylight)$/.test(t),f=t==='fusion',m={'css-ed':!c,'css-bridge':c,'css-classic':c,'css-cfix':c,'css-fusion':f};for(var i in m)document.getElementById(i).media=m[i]?'all':'not all';document.documentElement.dataset.look=c?'classic':f?'fusion':'editorial'}catch(e){}</script>
 </head>
