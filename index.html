@@ -1552,6 +1552,9 @@ h1 em,h2 em{background:linear-gradient(100deg,var(--accent),var(--pink));-webkit
 #splash.gated>.sp-box,#qintro.gated>:not(.gate){display:none!important}
 
 
+/* touch devices: no blurred glass or drifting full-screen layers (they corrupt the GPU output on some phones) */
+@media (hover:none),(pointer:coarse){*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}.bg,body::before,#splash::before,#splash::after,#qintro .qi-aurora{display:none!important}}
+html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!important}
 /* lite mode: flat painting, no extra full-screen layers */
 html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important}
 html.lite .bg,html.lite canvas#fx,html.lite #thread,html.lite #fring,html.lite body::before{display:none!important}
@@ -2784,7 +2787,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1
 const RX=/(\/\/.*)|([$@]*"(?:[^"\\\n]|\\.)*")|('(?:[^'\\]|\\.)')|\b(abstract|bool|break|byte|case|catch|char|class|const|continue|decimal|default|do|double|else|false|float|for|foreach|if|in|int|internal|long|new|null|object|out|params|private|protected|public|ref|return|short|static|string|switch|true|try|ushort|var|void|while|virtual|override|base|this|struct|get|set|dynamic|sealed|using|namespace|is|as|enum|operator|implicit|explicit|checked|unchecked|foreach|lock|throw|finally|goto|yield|interface|readonly|volatile)\b|\b(\d+(?:\.\d+)?[fdm]?)\b/g;
 function hl(c){let o='',l=0,m;RX.lastIndex=0;while((m=RX.exec(c))){o+=esc(c.slice(l,m.index));const k=m[1]?'c':(m[2]||m[3])?'s':m[4]?'k':'n';o+=`<span class="t-${k}">${esc(m[0])}</span>`;l=RX.lastIndex}return o+esc(c.slice(l))}
 const code=c=>c?`<div class="cw"><button class="cp zm" data-act="zoom" aria-label="Open code in focus view" title="Focus view (V)">${icon('max')}</button><button class="cp" data-act="copy" aria-label="Copy code" title="Copy code">${icon('copy')}</button><pre class="code"><code>${hl(c).split('\n').map(l=>'<span class="cl"></span>'+l).join('\n')}</code></pre></div>`:'';
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(typeof toast==='function'&&!store._w){store._w=1;setTimeout(()=>{store._w=0},30000);toast('Storage is full, so progress may not be saved. Discard old saved quizzes.')}return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const best=()=>store.get('csq-best')||{};
 const saveBest=(k,p)=>{const b=best();if(!(b[k]>=p)){b[k]=p;store.set('csq-best',b);return true}return false};
 const SK='csq-stars',WK='csq-wrong',QK='csq-qstat',HK='csq-hist',KM=new WeakMap();
@@ -2842,7 +2845,7 @@ const GLYPH={0:'C#',1:'var x;',2:'(int)x',3:'if &amp;&amp; for',4:'int[,]',5:'"t
 const DESC=k=>k>=12?'AI-written code &amp; theory (<span lang="ar">نظري</span>) practice on all lectures':k?esc(TOPICS[k]):'Every lecture + AI practice tabs combined';
 const NAME=k=>k?LB(k):'All Topics';
 /* recurring: identical question text (plus identical code) appearing more than once in the bank */
-const rk=q=>NORM(q.q)+'\u0001'+NORM(q.c||'');
+const RKC=new WeakMap();const rk=q=>{let k=RKC.get(q);if(k===undefined){k=NORM(q.q)+'\u0001'+NORM(q.c||'');RKC.set(q,k)}return k};
 const RECN=(()=>{const m=new Map();Q.forEach(q=>{const k=rk(q);m.set(k,(m.get(k)||0)+1)});for(const [k,v] of [...m])if(v<2)m.delete(k);return m})();
 const isRec=q=>RECN.has(rk(q));
 const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.get(rk(q))} times in the bank">◆ Recurring</span>`:'';
@@ -2860,7 +2863,8 @@ let CUR=null;
 function applyLook(){const l=look(),on={'css-ed':l!=='classic','css-bridge':l==='classic','css-classic':l==='classic','css-cfix':l==='classic','css-fusion':l==='fusion'};
   for(const id in on){const m=on[id]?'all':'not all',e=document.getElementById(id);if(e.media!==m)e.media=m}
   document.documentElement.dataset.look=l;loadFonts(l)}
-const MO=()=>U.motion&&!U.lite;
+const COARSE=matchMedia('(hover:none),(pointer:coarse)').matches,LITE=()=>COARSE||!!U.lite;
+const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
 const U={lite:matchMedia('(hover:none),(pointer:coarse)').matches,fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
@@ -2874,7 +2878,7 @@ const U={lite:matchMedia('(hover:none),(pointer:coarse)').matches,fs:1,strip:tru
 })();
 const saveUI=()=>store.set('csq-ui',U);
 function applyUI(){
-  const d=document.documentElement;d.dataset.theme=U.theme;applyLook();d.classList.toggle('still',!MO());d.classList.toggle('lite',!!U.lite);d.style.setProperty('--fs',FS[U.fs]);
+  const d=document.documentElement;d.dataset.theme=U.theme;applyLook();d.classList.toggle('still',!MO());d.classList.toggle('lite',LITE());d.style.setProperty('--fs',FS[U.fs]);
   const t=THEMES.find(x=>x[0]===U.theme);$('meta[name=theme-color]').content=t[2];
   const b=$('#snd');b.innerHTML=icon(U.sound?'on':'off');b.setAttribute('aria-pressed',U.sound);b.title=U.sound?'Mute sounds (M)':'Turn sounds on (M)';b.setAttribute('aria-label',b.title);
   const was=CUR;CUR=look();if(was&&was!==CUR){stopFx();render()}
@@ -2887,6 +2891,7 @@ function audio(){
   try{
     if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();OUT=AC.createGain();OUT.connect(AC.destination)}
     if(AC.state==='suspended')AC.resume();
+    clearTimeout(audio._t);audio._t=setTimeout(()=>{try{if(AC.state==='running')AC.suspend()}catch(e){}},9000);
     OUT.gain.value=U.vol/100;return AC;
   }catch(e){return null}
 }
@@ -2927,7 +2932,7 @@ function tick(){
   const dpr=devicePixelRatio||1;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);
   bits=bits.filter(p=>p.life>0&&p.y<innerHeight+40);
   for(const p of bits){p.x+=p.vx+(p.k?Math.sin(p.life*22+p.r)*.7:0);p.y+=p.vy;p.vy+=.22;p.vx*=.985;p.r+=p.vr;p.life-=p.d;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.max(0,Math.min(1,p.life*1.6));cx.fillStyle=p.c;cx.font=`700 ${p.s}px "IBM Plex Mono",monospace`;cx.textAlign='center';if(p.k){cx.scale(1,Math.cos(p.r*1.6));cx.fillRect(-p.w/2,-p.h/2,p.w,p.h)}else cx.fillText(p.t,0,0);cx.restore()}
-  raf=bits.length?requestAnimationFrame(tick):0;
+  if(bits.length)raf=requestAnimationFrame(tick);else{raf=0;stopFx()}
 }
 function confetti(x,y,n=40,power=9){
   if(!MO())return;
@@ -2936,7 +2941,7 @@ function confetti(x,y,n=40,power=9){
   for(let k=0;k<n;k++){const a=-Math.PI/2+(Math.random()-.5)*2,v=(.45+Math.random()*.55)*power;bits.push({k:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*.3,w:5+Math.random()*5,h:3+Math.random()*4,c:cols[Math.random()*cols.length|0],life:1,d:.011+Math.random()*.005})}
   if(!raf)raf=requestAnimationFrame(tick);
 }
-function stopFx(){bits=[];cancelAnimationFrame(raf);raf=0;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height)}
+function stopFx(){bits=[];cancelAnimationFrame(raf);raf=0;cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height);fx.width=fx.height=1}
 const bump=el=>{if(!el)return;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')};
 function toast(t){$$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 const toTop=()=>scrollTo({top:0,behavior:MO()?'smooth':'auto'});
@@ -2963,7 +2968,7 @@ function settings(){
     <div class="sw"><span>Text size</span>${stepper()}</div>
     <label class="sw">Animations<input type="checkbox" data-ui="motion" ${U.motion?'checked':''}></label>
     <label class="sw">Go to next question automatically<input type="checkbox" data-ui="auto" ${U.auto?'checked':''}></label>
-    <label class="sw">Lite mode (faster on phones)<input type="checkbox" data-ui="lite" ${U.lite?'checked':''}></label>
+    <label class="sw">Lite mode (always on for phones)<input type="checkbox" data-ui="lite" ${LITE()?'checked':''} ${COARSE?'disabled':''}></label>
     <label class="sw">Startup animation sound<input type="checkbox" data-ui="isound" ${U.isound?'checked':''}></label>
     <button class="btn" data-replay>Replay startup animation</button>
     <p class="by">Made by <b>MohamedElshora</b> · v3</p>
@@ -2993,7 +2998,38 @@ const secs=()=>(Date.now()-S.t0)/1000|0;
 /* ---------- save progress (this browser only) ---------- */
 const PK='csq-progress',FK='csq-prefs',SVK='csq-saves',SVN=10;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-let SAVES=[];const persistSaves=()=>store.set(SVK,SAVES);
+let SAVES=[];
+/* saved quizzes keep only question ids + option order (v3); old full-copy saves (v2) are converted on load */
+let BANK=null;const SLIM=new WeakMap();
+const bank=()=>BANK||(BANK=new Map(Q.map(q=>[qid(q),q])));
+function slimOf(qs){
+  let c=SLIM.get(qs);if(c!==undefined)return c;
+  const B=bank(),ids=[],ord=[];c=null;
+  ok:{for(const q of qs){
+    const b=B.get(qid(q));if(!b||b.o.length!==q.o.length)break ok;
+    const used=new Set(),p=[];
+    for(const t of q.o){const j=b.o.findIndex((x,n)=>!used.has(n)&&WS(x)===WS(t));if(j<0)break ok;used.add(j);p.push(j)}
+    if(p[q.a]!==b.a)break ok;
+    ids.push(qid(q));ord.push(p.join(''))}
+    c={ids:ids.join(','),ord:ord.join(',')}}
+  SLIM.set(qs,c);return c;
+}
+function toStored(r){
+  const sl=slimOf(r.qs);
+  const o={v:sl?3:2,id:r.id,ts:r.ts,lbl:r.lbl,topic:r.topic,shuffle:r.shuffle,i:r.i,ans:r.ans,el:r.el,mode:r.mode,kind:r.kind,flags:r.flags,cuts:r.cuts,fifty:r.fifty,streak:r.streak,top:r.top};
+  if(sl){o.ids=sl.ids;o.ord=sl.ord}else o.qs=r.qs;
+  return o;
+}
+function expand(r){
+  if(!r||r.v!==3||typeof r.ids!=='string'||typeof r.ord!=='string')return null;
+  const B=bank(),ids=r.ids.split(','),ord=r.ord.split(',');
+  if(ids.length!==ord.length||ids.length>5000)return null;
+  const qs=ids.map((id,k)=>{const b=B.get(id),p=ord[k];if(!b||p.length!==b.o.length)return null;
+    const idx=[...p].map(Number);if(idx.some(j=>!(j>=0&&j<b.o.length))||new Set(idx).size!==idx.length)return null;
+    return{...b,o:idx.map(j=>b.o[j]),a:idx.indexOf(b.a)}});
+  return{...r,v:2,qs};
+}
+const persistSaves=()=>store.set(SVK,SAVES.map(toStored));
 function saveProg(){
   if(S.view!=='quiz')return;
   const i=SAVES.findIndex(x=>x.id===S.id);
@@ -3013,14 +3049,14 @@ function loadSaves(){
 }
 /* drop the removed GPT Test questions (topic 13) from a quiz saved earlier */
 function prune(r){
-  if(!r||!Array.isArray(r.qs)||!Array.isArray(r.ans)||!r.qs.some(x=>x&&x.t===13))return r;
-  const keep=r.qs.map((_,k)=>k).filter(k=>!r.qs[k]||r.qs[k].t!==13),at=k=>keep.indexOf(k),cuts={};
+  if(!r||!Array.isArray(r.qs)||!Array.isArray(r.ans)||!r.qs.some(x=>!x||x.t===13))return r;
+  const keep=r.qs.map((_,k)=>k).filter(k=>r.qs[k]&&r.qs[k].t!==13),at=k=>keep.indexOf(k),cuts={};
   for(const k in r.cuts||{})if(at(+k)>=0)cuts[at(+k)]=r.cuts[k];
   return{...r,topic:r.topic===13?0:r.topic,qs:keep.map(k=>r.qs[k]),ans:keep.map(k=>r.ans[k]),flags:(r.flags||[]).map(at).filter(k=>k>=0),cuts,i:Math.max(0,Math.min(keep.length-1,keep.filter(k=>k<r.i).length))};
 }
 function loadProg(raw){
   try{
-    const r=prune(raw);
+    const r=prune(raw&&raw.v===3?expand(raw):raw);
     if(!r||r.v!==2||!Array.isArray(r.qs)||!r.qs.length||r.qs.length>5000||!Array.isArray(r.ans)||r.ans.length!==r.qs.length)return null;
     if(r.qs.some(x=>!x||typeof x.q!=='string'||!Array.isArray(x.o)||x.o.some(s=>typeof s!=='string')||!VALID(x.t)))return null;
     if(r.qs.map(norm).some(x=>!x.q))return null;
@@ -3036,7 +3072,7 @@ const savePrefs=()=>store.set(FK,{topic:S.topic,shuffle:S.shuffle});
 function loadPrefs(){const r=store.get(FK);if(r){if(Number.isInteger(r.topic)&&(r.topic===0||VALID(r.topic)))S.topic=r.topic;if(typeof r.shuffle==='boolean')S.shuffle=r.shuffle}}
 function startTimer(){
   clearInterval(S.tm);
-  S.tm=setInterval(()=>{const s=secs(),e=$('#tm'),e2=$('#tm2');if(e)e.textContent=fmt(s);if(e2)e2.textContent=fmt(s);if(s%15===0)saveProg()},1000);
+  S.tm=setInterval(()=>{const s=secs(),e=$('#tm'),e2=$('#tm2');if(e)e.textContent=fmt(s);if(e2)e2.textContent=fmt(s);if(e&&MO()){e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}if(s%15===0)saveProg()},1000);
 }
 const stopTimers=()=>{clearInterval(S.tm);clearTimeout(S.at)};
 function resume(id){
@@ -3321,7 +3357,9 @@ function toggleMap(){
 function reviewList(){
   const items=S.qs.map((q,k)=>[q,k]).filter(([q,k])=>fm(k,S.filter,S.ans,S.qs,S.flags));
   if(!items.length)return `<p class="empty">${{unanswered:'No unanswered questions.',correct:'No correct answers in this quiz.',wrong:'Nothing wrong. Every answer was correct.',flagged:'You didn’t flag any questions in this quiz.',starred:'No starred questions in this quiz.',recurring:'No recurring questions in this quiz.'}[S.filter]||'Nothing to show.'}</p>`;
-  return items.map(([q,k])=>{const a=S.ans[k],ok=a===q.a,c=ok?'--ok':a===null?'--warn':'--bad',st=isStar(q);return `<details class="rv${st?' st':''}" style="--c:var(${c})"><summary dir="auto"><span class="n">${ok?'✓':a===null?'–':'✗'} Q${k+1}</span>${st?'<span class="gs" title="Starred">★</span>':''} ${esc(q.q)}</summary><div class="body"><div class="meta"><span class="tag">${LB(q.t)}</span>${SRC(q)}${recB(q)}<span class="sp"></span><button class="star" data-act="rstar" data-v="${k}" aria-pressed="${st}">${icon('star')}${st?'Starred':'Star'}</button></div>${code(q.c)}<p dir="auto"><span class="l">Your answer:</span> <span style="color:var(${c})">${a===null?'(skipped)':L[a]+'. '+esc(q.o[a])}</span></p><p dir="auto"><span class="l">Correct answer:</span> <span style="color:var(--ok)">${L[q.a]}. ${esc(q.o[q.a])}</span></p>${q.e?`<p dir="auto">${esc(q.e)}</p>`:''}</div></details>`}).join('');
+  const rk2=S.id+'|'+S.filter;if(S.rvK!==rk2){S.rvK=rk2;S.rvN=60}
+  const left=items.length-S.rvN;
+  return items.slice(0,S.rvN).map(([q,k])=>{const a=S.ans[k],ok=a===q.a,c=ok?'--ok':a===null?'--warn':'--bad',st=isStar(q);return `<details class="rv${st?' st':''}" style="--c:var(${c})"><summary dir="auto"><span class="n">${ok?'✓':a===null?'–':'✗'} Q${k+1}</span>${st?'<span class="gs" title="Starred">★</span>':''} ${esc(q.q)}</summary><div class="body"><div class="meta"><span class="tag">${LB(q.t)}</span>${SRC(q)}${recB(q)}<span class="sp"></span><button class="star" data-act="rstar" data-v="${k}" aria-pressed="${st}">${icon('star')}${st?'Starred':'Star'}</button></div>${code(q.c)}<p dir="auto"><span class="l">Your answer:</span> <span style="color:var(${c})">${a===null?'(skipped)':L[a]+'. '+esc(q.o[a])}</span></p><p dir="auto"><span class="l">Correct answer:</span> <span style="color:var(--ok)">${L[q.a]}. ${esc(q.o[q.a])}</span></p>${q.e?`<p dir="auto">${esc(q.e)}</p>`:''}</div></details>`}).join('')+(left>0?`<button class="btn" data-act="more">Show ${Math.min(60,left)} more (${left} left)</button>`:'');
 }
 function resultView(){
   const n=S.qs.length,c=score(),sk=n-answered(),w=n-c-sk,p=Math.round(c/n*100);
@@ -3374,6 +3412,7 @@ const ACT={
   jump:v=>goTo(+v),flag:toggleFlag,fifty,map:toggleMap,home,
   again:()=>begin(S.shuffle?shuf(S.qs):S.qs,S.kind,S.lbl),
   missed:()=>begin(S.qs.filter((q,k)=>S.ans[k]!==q.a),'missed',S.lbl),
+  more:()=>{S.rvN+=60;$('#review').innerHTML=reviewList()},
   filter:v=>{S.filter=v;SFX.tap();$$('[data-act=filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#review').innerHTML=reviewList()},
   sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{setTheme(v);const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5);themeMenu(false);$('#thm').focus()},
   search:()=>{SFX.tap();openSearch()},star:toggleStar,stats:()=>{SFX.tap();S.view='stats';render();toTop()},
@@ -3414,7 +3453,7 @@ document.addEventListener('change',e=>{
 let touch=null;
 document.addEventListener('touchstart',e=>{touch=S.view==='quiz'&&e.touches.length===1&&e.target.closest('#qc')&&!e.target.closest('pre')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
 document.addEventListener('touchend',e=>{if(!touch||closeOv)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)goTo(S.i+(dx<0?1:-1))},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg()});
+document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('hid',document.hidden);if(document.hidden){saveProg();try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}});
 addEventListener('pagehide',saveProg);
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(closeOv&&$('.sx'))closeOv();else openSearch();return}
@@ -3666,7 +3705,6 @@ function callout(n){if(!MO())return;const c=document.createElement('div');c.clas
     const vt=document.startViewTransition(()=>{_a()});vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:700,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});applyUI._f=f;return}catch(e){}}
   _a();if(!MO())return;if(chg){const v=document.createElement('div');v.className='veil';v.style.background=bg;document.body.append(v);setTimeout(()=>v.remove(),700)}
   if(f!==applyUI._f&&applyUI._f!=null)$$('.fs').forEach(bump);applyUI._f=f}}
-setInterval(()=>{if(MO()&&S.view==='quiz'){const e=$('#tm');if(e){e.classList.remove('tk');void e.offsetWidth;e.classList.add('tk')}}},1000);
 function moveIxm(first){const ix=$('.ix'),m=ix&&ix.querySelector('.ixm'),c=ix&&ix.querySelector('.lx.on');if(!m)return;if(!c){m.style.opacity=0;return}
   const a=ix.getBoundingClientRect(),r=c.getBoundingClientRect();if(first)m.style.transition='none';m.style.height=r.height+'px';m.style.transform=`translate(${r.left-a.left-14}px,${r.top-a.top}px)`;m.style.opacity=1;if(first){void m.offsetWidth;m.style.transition=''}}
 {const _r=render;render=function(){_r();if(S.view==='home')requestAnimationFrame(()=>moveIxm(true));if(S.view==='result'&&S.record)setTimeout(()=>{if(S.view==='result')flourish('New best','f10')},700)};
@@ -3680,7 +3718,8 @@ function syncThumbs(){$$('.seg,.themes').forEach(g=>{let t=g.querySelector(':sco
   t.style.width=b.offsetWidth+'px';t.style.height=b.offsetHeight+'px';t.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;t.classList.add('on');
   if(first||!MO()){void t.offsetWidth;t.style.transition=''}t._s=1})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;syncThumbs()})};
- new MutationObserver(go).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','aria-checked','hidden']});
+ const SEL='.seg,.themes',hit=n=>n.nodeType===1&&(n.matches(SEL)||!!n.querySelector(SEL)||!!n.closest(SEL));
+ new MutationObserver(ms=>{for(const m of ms){if(hit(m.target)){go();return}for(const n of m.addedNodes)if(hit(n)){go();return}}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','aria-checked','hidden']});
  addEventListener('resize',go);if(document.fonts)document.fonts.ready.then(go);go()}
 
 /* ---- extra wow ---- */
@@ -3784,20 +3823,10 @@ function playIntro(replay){
     else later(()=>dismiss(false),U.motion?2500:500);
   }
   const skip=el.querySelector('.qi-skip');if(skip)skip.addEventListener('click',e=>{e.stopPropagation();dismiss(true)});
+  /* no tap needed: play with sound only if the browser already allows audio, otherwise start silently */
   if(!U.sound||!U.isound||!U.motion){run(false);return}
   const c=audio();
-  if(!c){run(false);return}
-  if(replay||c.state==='running'){run(true);return}
-  /* browsers block audio until the visitor interacts, so ask for one tap */
-  el.classList.add('gated');
-  const g=document.createElement('div');g.className='gate';
-  g.innerHTML=`<div class="gbadge" aria-hidden="true">C#</div><button class="gbtn" type="button">${icon('on')}Tap to start with sound</button><button class="gmute" type="button">Start without sound</button><p>Made by <b>MohamedElshora</b></p>`;
-  el.append(g);
-  const go=sound=>{if(!sound){run(false);return}const a=audio();Promise.race([a.resume(),new Promise(r=>setTimeout(r,250))]).finally(()=>run(true))};
-  g.addEventListener('click',e=>{e.stopPropagation();go(!e.target.closest('.gmute'))});
-  g.querySelector('.gbtn').focus();
-  /* if autoplay turns out to be allowed, skip the gate */
-  c.resume().then(()=>{if(!started&&c.state==='running')run(true)}).catch(()=>{});
+  run(!!c&&(replay||c.state==='running'));
 }
 function runV17(root,dismiss,setRaf){
   const q=s=>root.querySelector(s),word=q('#qi-word'),ticks=q('#qi-ticks'),arc=q('#qi-arc'),C=2*Math.PI*58,N=36,arr=[];
