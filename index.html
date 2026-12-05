@@ -700,26 +700,27 @@ button{background:none;border:0}
 .sp-term .ln:nth-child(3){animation-delay:.68s}
 @keyframes spLn{to{opacity:1;transform:none}}
 .sp-bar{width:100%;height:6px;border-radius:99px;background:var(--code);border:1px solid var(--line);overflow:hidden}
-.sp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));animation:spLoad 1.75s cubic-bezier(.25,.8,.25,1) forwards}
-@keyframes spLoad{to{width:100%}}
+.sp-bar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transform:translateX(-101%);animation:spLoad 1.75s cubic-bezier(.25,.8,.25,1) forwards}
+@keyframes spLoad{to{transform:none}}
 .sp-by{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:99px;border:1px solid var(--line);background:var(--glass);font-size:12.5px;color:var(--mut);margin-top:2px;animation:spLn .45s ease-out .55s backwards}
 .sp-by b{color:var(--ink);font-weight:700;background:linear-gradient(120deg,var(--acc),var(--acc2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
 .sp-skip{font-size:11.5px;color:var(--mut);opacity:.72;margin-top:2px}
 .credit{margin-top:28px;padding:12px 16px;text-align:center;font-size:13px;color:var(--mut);display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .credit b{color:var(--ink);font-weight:700}
 .still #splash .sp-term .ln{opacity:1;transform:none}
-.still #splash .sp-bar i{width:100%}
+.still #splash .sp-bar i{transform:none}
 
 #splash{z-index:2147483000}
 #splash .sp-bar i{animation-duration:2s}
 
 .gate{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;cursor:pointer;font-family:Manrope,Cairo,system-ui,sans-serif;color:#f3f4ff;background:radial-gradient(circle at 50% 40%,#1b1f52,#080a22 70%)}
 .gate .gbadge{width:84px;height:84px;border-radius:26px;display:grid;place-items:center;font:800 32px Sora,sans-serif;color:#0b0c22;background:linear-gradient(135deg,#8489ff,#c084fc);box-shadow:0 18px 50px -12px #7b6cf5}
-.gate .gbtn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border:0;border-radius:99px;font:700 15px Manrope,sans-serif;color:#0b0c22;background:linear-gradient(120deg,#8489ff,#c084fc);cursor:pointer;animation:gp 1.6s ease-out infinite}
+.gate .gbtn{display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border:0;border-radius:99px;font:700 15px Manrope,sans-serif;color:#0b0c22;background:linear-gradient(120deg,#8489ff,#c084fc);cursor:pointer;position:relative}
+.gate .gbtn::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:rgba(150,130,252,.6);pointer-events:none;animation:gp 1.6s ease-out infinite}
 .gate .gmute{border:0;background:none;color:#aeb3d9;font:600 13px Manrope,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .gate p{font-size:12.5px;color:#8e94c2}.gate b{color:#e3e5ff}
 .gate svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-@keyframes gp{from{box-shadow:0 0 0 0 rgba(150,130,252,.6)}to{box-shadow:0 0 0 18px rgba(150,130,252,0)}}
+@keyframes gp{from{transform:none;opacity:1}to{transform:scale(1.16,1.7);opacity:0}}
 #splash.gated>.sp-box{display:none!important}
 
 /* Lite mode (on by default on phones, can be switched off in Settings): flat painting that avoids GPU glitches on some phones */
@@ -778,12 +779,31 @@ html[data-q=balanced] .bg.cv canvas.bgc{display:block}
 }
 /* 3.10 long lists render lazily */
 .hs{content-visibility:auto;contain-intrinsic-size:auto 48px}
+
+/* ===== legacy-device pass (mobile performance guide) ===== */
+/* progress bars: their width transitions stay, but each bar is its own layout + paint island, so a moving bar no longer re-lays-out the page */
+.prog,.qprog{contain:strict}
+.ring{contain:size layout style}
+/* full-screen overlay blur is a multi-pass offscreen effect every frame: real blur on high only, a deeper tint elsewhere */
+html:not([data-q=high]) .ov{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(3,4,16,.74)}
+html:not([data-q=high])[data-theme=daylight] .ov{background:rgba(30,34,80,.5)}
+@media (prefers-reduced-transparency:reduce){.ov{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(3,4,16,.74)}}
+/* score ring: live drop-shadow filter on high; elsewhere a baked halo stroke that animates with the arc (no filter pass per frame) */
+.ring .vg{display:none;fill:none;stroke:url(#rg);stroke-width:26;stroke-linecap:round;stroke-dasharray:439.82;opacity:.17}
+html:not([data-q=high]) .ring .vg{display:inline}
+html:not([data-q=high]) .ring .vl{filter:none}
 </style>
 <script>/* web fonts: Latin first, then an Arabic subset */
 ["https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Sora:wght@600..800&display=swap",
- "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%C3%97%D8%A3%D8%A4%D8%A5%D8%A6%D8%A7%D8%A8%D8%A9%D8%AA%D8%AC%D8%AD%D8%AE%D8%B1%D8%B2%D8%B3%D8%B4%D8%B5%D8%B6%D8%B7%D8%B8%D9%83%D9%84%D9%85%D9%86%D9%87%D9%88%D9%8A%E2%80%93%E2%80%94%E2%80%98%E2%80%99%E2%80%9C%E2%80%9D%E2%80%A2%E2%80%A6%E2%86%90%E2%86%92%E2%9C%93%E2%9C%97&display=swap"].forEach(function(h){var e=document.createElement('link');e.rel='stylesheet';e.href=h;document.head.appendChild(e)})</script>
+ "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%C3%97%D8%A3%D8%A4%D8%A5%D8%A6%D8%A7%D8%A8%D8%A9%D8%AA%D8%AC%D8%AD%D8%AE%D8%B1%D8%B2%D8%B3%D8%B4%D8%B5%D8%B6%D8%B7%D8%B8%D9%83%D9%84%D9%85%D9%86%D9%87%D9%88%D9%8A%E2%80%93%E2%80%94%E2%80%98%E2%80%99%E2%80%9C%E2%80%9D%E2%80%A2%E2%80%A6%E2%86%90%E2%86%92%E2%9C%93%E2%9C%97&display=swap"].forEach(function(h){if(navigator.connection&&navigator.connection.saveData)return;var e=document.createElement('link');e.rel='stylesheet';e.href=h;document.head.appendChild(e)})</script>
+<script>/* GPU class from the WebGL renderer string: 0 = fine, 1 = legacy GPU, 2 = software / no GPU. Read once, context released right away */
+window.csqGPU=function(){if(window.csqGPU.v!=null)return window.csqGPU.v;var v=0;try{var c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(!g)v=2;else{var x=g.getExtension('WEBGL_debug_renderer_info'),r=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'').toLowerCase(),h=r.match(/(?:^|[^u])hd graphics ?(\d*)/);
+ if(/swiftshader|llvmpipe|softpipe|software|basic render/.test(r))v=2;
+ else if(/mali-[2-4]\d\d|mali-t[6-8]|adreno[^\d]*(?:[2-4]\d\d|50\d)|powervr|sgx|vivante|videocore|intel.*gma|geforce [2-9]\d{2}m?\b|radeon hd [2-6]\d{3}/.test(r)||(h&&(!h[1]||(h[1].length===4&&+h[1]<5000))))v=1;
+ var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}catch(e){}return window.csqGPU.v=v};
+</script>
 <script>/* graphics tier and saved theme, applied before first paint */
-try{(function(){var d=document.documentElement,T='balanced';try{var r=JSON.parse(localStorage.getItem('csq-ui'))||{},m=/^(auto|full|lite)$/.test(r.qm)?r.qm:'auto';if(m==='full')T='high';else if(m==='lite')T='lite';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,mm=n.deviceMemory,p=n.hardwareConcurrency||4;T=(mm&&mm<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(mm&&mm<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}}catch(e){}d.dataset.q=T;d.classList.toggle('lite',T==='lite')})();var t=(JSON.parse(localStorage.getItem('csq-ui'))||{}).theme;if(/^(aurora|ocean|midnight|daylight)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
+try{(function(){var d=document.documentElement,T='balanced';try{var r=JSON.parse(localStorage.getItem('csq-ui'))||{},m=/^(auto|full|lite)$/.test(r.qm)?r.qm:'auto';if(m==='full')T='high';else if(m==='lite')T='lite';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,mm=n.deviceMemory,p=n.hardwareConcurrency||4;T=(mm&&mm<=2)||p<=2||csqGPU()===2?'lite':(n.connection&&n.connection.saveData)||(mm&&mm<=4)||p<=4||csqGPU()===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}}catch(e){}d.dataset.q=T;d.classList.toggle('lite',T==='lite')})();var t=(JSON.parse(localStorage.getItem('csq-ui'))||{}).theme;if(/^(aurora|ocean|midnight|daylight)$/.test(t))document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -799,7 +819,7 @@ try{(function(){var d=document.documentElement,T='balanced';try{var r=JSON.parse
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261205-g</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261205-h</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -937,7 +957,8 @@ const swatch=t=>`radial-gradient(circle at 20% 20%,${t[3]},transparent 70%),radi
 const themeList=(attr)=>THEMES.map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t)}"></span>${t[1]}</button>`).join('');
 const LITE=()=>tier()==='lite';
 const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationFrame(()=>{q=0;fn(e0)})}};
-const FXD=()=>Math.min(tier()==='high'?2:1.5,devicePixelRatio||1);
+/* effects canvas resolution: DPR clamped per tier (2 high, 1.5 otherwise), times FXR, a dynamic resolution scale that drops 0.15 a step while frames run under 45 fps */
+let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelRatio||1)*FXR);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
 const U={qm:'auto',fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
@@ -1012,7 +1033,10 @@ function sprite(t,c){const k=t+'\n'+c;let o=SPR.get(k);if(o)return o;
   cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);g.font=f;g.textAlign='center';g.fillStyle=c;g.fillText(t,w/2,18);
   o={c:cv,w,h,b:18};SPR.set(k,o);return o}
 const fxSize=()=>{const dpr=FXD();clearTimeout(idleFx.t);if(fx.width!==Math.round(innerWidth*dpr)||fx.height!==Math.round(innerHeight*dpr)){fx.width=innerWidth*dpr;fx.height=innerHeight*dpr}};
-const fxN=n=>tier()==='high'?n:Math.ceil(n*.6);
+const fxN=n=>Math.ceil(n*(tier()==='high'?1:.6)*(FXR<.8?.75:1));
+let fxWin=0,fxSlow=0;
+function fxBudget(ms){fxWin+=ms;if(ms>22.2)fxSlow+=ms;if(fxWin<900)return;const r=fxSlow/fxWin;fxWin=fxSlow=0;
+  if(r>.5&&FXR>.55){FXR=Math.max(.55,Math.round((FXR-.15)*100)/100);fxSize()}else if(r<.08&&FXR<1){FXR=Math.min(1,FXR+.05);fxSize()}}
 function burst(x,y,n,power){
   if(!MO())return;
   fxSize();const cols=pal().b;
@@ -1023,7 +1047,7 @@ function burst(x,y,n,power){
 /* physics are scaled by real elapsed time (dt = 1 at 60 fps), so particles keep the same speed and
    lifetime on a 30 fps phone and on a 120 Hz screen instead of playing in slow or fast motion */
 function tick(now){
-  const ms=lastT?now-lastT:16.667,dt=Math.min(3,ms/16.667);lastT=now;if(ms>60)jank();
+  const ms=lastT?now-lastT:16.667,dt=Math.min(4,ms/16.667);lastT=now;if(ms>60)jank();if(lastT&&ms<250)fxBudget(ms);
   const dpr=FXD();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,fx.width,fx.height);
   bits=bits.filter(p=>p.life>0&&p.y<innerHeight+40);
   for(const p of bits){
@@ -1050,19 +1074,22 @@ var BGC=(()=>{const bg=$('.bg');if(!bg)return{sync(){}};const cv=document.create
   const g=cv.getContext('2d');let raf=0,last=0,cols=null,op=.5,L=null,t0=performance.now();
   const C=[{c:[13,3],dx:14,dy:9,s:1.18,dur:24,del:0,rev:0},{c:['W-1',39],dx:14,dy:9,s:1.18,dur:31,del:-9,rev:1},{c:[45,'H+5'],dx:14,dy:9,s:1.18,dur:28,del:-4,rev:0}];
   const rgb=c=>{g.fillStyle='#000';g.fillStyle=c;const v=g.fillStyle;if(v[0]==='#')return[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)).join(',');const m=v.match(/[\d.]+/g);return m?m.slice(0,3).join(','):'0,0,0'};
-  const on=()=>tier()==='balanced'&&getComputedStyle(bg).display!=='none'&&!document.hidden;
+  const RM=matchMedia('(prefers-reduced-motion: reduce)');let vis=null;
+  const on=()=>tier()==='balanced'&&!document.hidden&&(vis===null?(vis=getComputedStyle(bg).display!=='none'):vis);
   function colours(){const cs=getComputedStyle(document.documentElement);L=C;
     cols=['--b1','--b2','--b3'].map(v=>cs.getPropertyValue(v).trim()||'#5b5ff5').map(rgb);
     op=parseFloat(cs.getPropertyValue('--blob'))||.55}
   function draw(now){const W=innerWidth,H=innerHeight,vm=Math.max(W,H)/100,cw=128,ch=Math.max(1,Math.round(cw*H/W)),k=cw/W;
     if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
-    g.clearRect(0,0,cw,ch);const t=(now-t0)/1000,mo=U.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    g.clearRect(0,0,cw,ch);const t=(now-t0)/1000,mo=U.motion&&!RM.matches;
     L.forEach((b,i)=>{let f=0;if(mo){const raw=(t-b.del)/b.dur,cyc=Math.floor(raw);f=raw-cyc;if(cyc%2)f=1-f;if(b.rev)f=1-f;f=f*f*(3-2*f)}
       const px=v=>typeof v==='string'?(v[0]==='W'?W:H)+parseFloat(v.slice(1))*vm:v*vm;
       const x=(px(b.c[0])+b.dx*vm*f)*k,y=(px(b.c[1])+b.dy*vm*f)*k,r=31*Math.SQRT2*.66*vm*(1+(b.s-1)*f)*k;
       const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${cols[i]},${op})`);gr.addColorStop(1,`rgba(${cols[i]},0)`);g.fillStyle=gr;g.fillRect(0,0,cw,ch)})}
-  function loop(now){raf=0;if(!on())return;if(now-last>40){last=now;draw(now)}if(U.motion)raf=requestAnimationFrame(loop)}
-  function sync(){cancelAnimationFrame(raf);raf=0;if(!on())return;colours();last=0;raf=requestAnimationFrame(loop)}
+  /* the blobs move ~5 px a second, so 15 fps is visually identical to 60; a timer between frames keeps the main thread asleep */
+  let tmo=0;
+  function loop(now){raf=0;if(!on())return;last=now;draw(now);if(U.motion&&!RM.matches)tmo=setTimeout(()=>{tmo=0;raf=requestAnimationFrame(loop)},62)}
+  function sync(){cancelAnimationFrame(raf);clearTimeout(tmo);raf=tmo=0;vis=null;if(!on())return;colours();last=0;raf=requestAnimationFrame(loop)}
   document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>{if(on())draw(performance.now())});
   return{sync}})();
 function toast(t){$$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
@@ -1442,7 +1469,7 @@ function resultView(){
   return `<div class="view results">
   <section class="glass panel">
     <div class="score">
-      <div class="ring" role="img" aria-label="Score ${p} percent"><svg viewBox="0 0 160 160"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--ok)"/></linearGradient></defs><circle class="tr" cx="80" cy="80" r="70"/><circle class="vl" cx="80" cy="80" r="70" data-p="${p}" style="stroke-dashoffset:439.82${p?'':';opacity:0'}"/></svg><b id="pct" aria-hidden="true">0%</b></div>
+      <div class="ring" role="img" aria-label="Score ${p} percent"><svg viewBox="0 0 160 160"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--ok)"/></linearGradient></defs><circle class="tr" cx="80" cy="80" r="70"/><circle class="vg" cx="80" cy="80" r="70" style="stroke-dashoffset:439.82${p?'':';opacity:0'}"/><circle class="vl" cx="80" cy="80" r="70" data-p="${p}" style="stroke-dashoffset:439.82${p?'':';opacity:0'}"/></svg><b id="pct" aria-hidden="true">0%</b></div>
       <div style="flex:1;width:100%"><h2>${msg}</h2><p>${c} of ${n} correct, ${esc(S.lbl||NAME(S.topic))}, ${exam()?'exam':'practice'} mode${S.record?'. <b style="color:var(--ok)">New best score!</b>':''}</p>
         <div class="stats">${stat(c,'Correct','--ok')}${stat(w,'Wrong','--bad')}${stat(sk,'Skipped','--warn')}${stat(S.top,'Best streak','--acc2')}${stat(fmt(S.el),'Time','--acc')}</div></div>
     </div>
@@ -1454,9 +1481,10 @@ function resultView(){
 }
 function animateResult(){
   const ring=$('.ring .vl'),p=+ring.dataset.p,num=$('#pct');
-  const end=()=>{ring.style.strokeDashoffset=439.82*(1-p/100);$$('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')};
+  const halo=$('.ring .vg');
+  const end=()=>{ring.style.strokeDashoffset=439.82*(1-p/100);if(halo)halo.style.strokeDashoffset=ring.style.strokeDashoffset;$$('[data-w]').forEach(e=>e.style.width=e.dataset.w+'%')};
   if(!MO()){end();num.textContent=p+'%';return}
-  ring.getBoundingClientRect();ring.style.transition='stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)';
+  ring.getBoundingClientRect();ring.style.transition='stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)';if(halo)halo.style.transition=ring.style.transition;
   setTimeout(end,60);
   const t0=performance.now(),step=t=>{if(!num.isConnected)return;const x=Math.max(0,Math.min(1,(t-t0)/1300));num.textContent=Math.round(p*(1-Math.pow(1-x,3)))+'%';if(x<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
@@ -1600,7 +1628,7 @@ function statsView(){
   return `<div class="view results">
   <div><button class="btn sm bk" data-act="home">${icon('chev')}Back</button></div>
   <section class="glass panel"><div class="score">
-    <div class="ring" role="img" aria-label="Mastery ${p} percent"><svg viewBox="0 0 160 160"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--ok)"/></linearGradient></defs><circle class="tr" cx="80" cy="80" r="70"/><circle class="vl" cx="80" cy="80" r="70" data-p="${p}" style="stroke-dashoffset:439.82${p?'':';opacity:0'}"/></svg><b id="pct" aria-hidden="true">0%</b></div>
+    <div class="ring" role="img" aria-label="Mastery ${p} percent"><svg viewBox="0 0 160 160"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--acc)"/><stop offset="1" style="stop-color:var(--ok)"/></linearGradient></defs><circle class="tr" cx="80" cy="80" r="70"/><circle class="vg" cx="80" cy="80" r="70" style="stroke-dashoffset:439.82${p?'':';opacity:0'}"/><circle class="vl" cx="80" cy="80" r="70" data-p="${p}" style="stroke-dashoffset:439.82${p?'':';opacity:0'}"/></svg><b id="pct" aria-hidden="true">0%</b></div>
     <div style="flex:1;width:100%"><h2>Mastery</h2><p>${m.got} of ${n.toLocaleString('en-US')} questions answered correctly at least once</p>
       <div class="stats">${stat(m.a,'Attempts','--acc')}${stat(m.a?acc+'%':'–','Accuracy','--ok')}${stat(m.h.length,'Sessions logged','--acc2')}${stat(sw,'Starred','--gold')}${stat(ww,'In retry queue','--bad')}${stat(RECN.size,'Recurring','--gold')}</div></div>
   </div><div class="acts"><button class="btn p" data-act="dwrong" ${ww?'':'disabled'}>Drill retry queue</button><button class="btn" data-act="dstar" ${sw?'':'disabled'}>Starred drill</button><button class="btn" data-act="dweak" ${weakList(m).length?'':'disabled'}>Drill weakest lecture</button><button class="btn" data-act="search">Search the bank</button></div></section>
@@ -1751,14 +1779,15 @@ function callout(n){if(!MO())return;const c=document.createElement('div');c.clas
 {const _r=render;render=function(){_r();if(S.view==='result'&&S.record)setTimeout(()=>{if(S.view==='result')flourish('New best','f10')},700)};}
 
 /* ---- sliding selection ---- */
-function syncThumbs(){$$('.seg,.themes').forEach(g=>{let t=g.querySelector(':scope>.sthumb');if(!t){t=document.createElement('i');t.className='sthumb';t.setAttribute('aria-hidden','true');g.prepend(t)}
+function syncThumbs(){if(syncThumbs.off)return;$$('.seg,.themes').forEach(g=>{if(syncThumbs.off)return;let t=g.querySelector(':scope>.sthumb');if(!t){t=document.createElement('i');t.className='sthumb';t.setAttribute('aria-hidden','true');g.prepend(t)}
+  if(syncThumbs.off===undefined){syncThumbs.off=getComputedStyle(t).display==='none';if(syncThumbs.off)return}
   const b=g.querySelector(':scope>button[aria-pressed=true],:scope>button[aria-checked=true]');if(!b||!b.offsetWidth){t.classList.remove('on');t._s=0;return}
   const first=!t._s;if(first||!MO())t.style.transition='none';
   t.style.width=b.offsetWidth+'px';t.style.height=b.offsetHeight+'px';t.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`;t.classList.add('on');
   if(first||!MO()){void t.offsetWidth;t.style.transition=''}t._s=1})}
 {let q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;syncThumbs()})};
  const SEL='.seg,.themes',hit=n=>n.nodeType===1&&(n.matches(SEL)||!!n.querySelector(SEL)||!!n.closest(SEL));
- new MutationObserver(ms=>{for(const m of ms){if(hit(m.target)){go();return}for(const n of m.addedNodes)if(hit(n)){go();return}}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','aria-checked','hidden']});
+ new MutationObserver(ms=>{if(syncThumbs.off)return;for(const m of ms){if(hit(m.target)){go();return}for(const n of m.addedNodes)if(hit(n)){go();return}}}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','aria-checked','hidden']});
  addEventListener('resize',go);if(document.fonts)document.fonts.ready.then(go);go()}
 
 /* ---- extra wow ---- */
@@ -1867,7 +1896,8 @@ playIntro(false);
 const TIERS=['lite','balanced','high'];
 function setTier(t){const d=document.documentElement;if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
-  return (m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
+  const gp=window.csqGPU?csqGPU():0;
+  return (m&&m<=2)||p<=2||gp===2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||gp===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
 function setQM(v){U.qm=v;saveUI();if(v==='full')setTier('high');else if(v==='lite')setTier('lite');else{const c=store.get('csq-tier');setTier(c&&TIERS.includes(c.tier)?c.tier:hintTier());tune(true)}}
 /* measure real frame times for ~1.6 s (during the intro or the first screen) and move one step up or down */
 function probe(ms){return new Promise(done=>{const d=[];let prev=0,t0=0,bad=false;const vis=()=>{bad=true};document.addEventListener('visibilitychange',vis,{once:true});
