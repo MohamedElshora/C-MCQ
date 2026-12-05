@@ -22,6 +22,7 @@ def sub_once(pattern, repl, text):
 def main():
     read = lambda p: (ROOT / p).read_text(encoding="utf-8")
     html, css, js = read("index.html"), read("app.css"), read("app.js")
+    fcss = read("fusion.css")
     manifest = json.loads(read("data/manifest.json"))
     topics = {str(t["id"]): json.loads(read(t["file"])) for t in manifest["topics"]}
     # "<\/" is the same JSON string, but cannot close the surrounding <script>
@@ -31,7 +32,9 @@ def main():
         raise SystemExit("app.js contains '</script', which would break the inline bundle")
 
     html = sub_once(r'<noscript><link rel="stylesheet" href="app\.css[^>]*></noscript>\n?', "", html)
-    html = sub_once(r'<link id="appcss"[^>]*>', f"<style>{css}</style>", html)
+    html = sub_once(r'<link id="appcss"[^>]*>', f'<style id="appcss" media="all">{css}</style>', html)
+    # Fusion look: its sheet stays switched off (media="not all") until that theme is picked
+    html = sub_once(r'<link id="cssfx"[^>]*>', f'<style id="cssfx" media="not all">{fcss}</style>', html)
     html = sub_once(r'<script src="app\.js[^"]*" defer></script>\n?', "", html)
     # inline scripts ignore "defer", so the code goes at the end of <body>
     html = sub_once(r"</body>", f'<script id="offline-bundle" type="application/json">{bundle}</script>\n'

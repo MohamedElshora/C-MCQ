@@ -10,12 +10,18 @@ try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().c
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* graphics tier and saved theme, applied before first paint (GPU detection runs later, in app.js) */
+/* the Fusion theme is not offered on phones: it relies on heavy blur and moving blobs */
+window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
 if(r.qm==='full')T='high';else if(r.qm==='lite')T='lite';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
-d.dataset.q=T;d.classList.toggle('lite',T==='lite');if(/^(aurora|ocean|midnight|daylight)$/.test(r.theme))d.dataset.theme=r.theme})()}catch(e){}</script>
-<style>
+d.dataset.q=T;d.classList.toggle('lite',T==='lite');
+var th=r.theme;if(/^(aurora|ocean|midnight|daylight)$/.test(th))d.dataset.theme=th;
+else if(th==='fusion'&&!window.IS_PHONE){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
+ var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
+ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
+<style id="css-crit">
 @font-face{font-family:"Manrope Fallback";src:local("Arial");size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
 :root{--bg:#0c0e2b;--b1:#5b5ff5;--b2:#b255e8;--b3:#1fb6c9;--ink:#f3f4ff;--mut:#aeb3d9;--acc:#8489ff;--acc2:#c084fc;--on-acc:#0b0c22;--glass:rgba(255,255,255,.065);--glass2:rgba(255,255,255,.05);--line:rgba(255,255,255,.13);--shine:rgba(255,255,255,.2);--solid:#171a42;--code:rgba(5,6,22,.62);--shadow:0 18px 50px rgba(2,3,18,.38);--ok:#4ee6ac;--bad:#ff7d93;--warn:#ffc861;--t-k:#a9b0ff;--t-s:#79edbd;--t-c:#858bb5;--t-n:#ffcb6b;--blob:.55;color-scheme:dark}
 [data-theme=ocean]{--bg:#031b27;--b1:#0e8fb3;--b2:#2456d6;--b3:#12b89a;--ink:#eefcff;--mut:#9fc5d1;--acc:#3fd7ea;--acc2:#6ea8ff;--on-acc:#02222b;--solid:#0a2d3c;--code:rgba(0,13,20,.64);--t-k:#8fd4ff;--t-c:#6f98a6}
@@ -28,6 +34,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .brand{display:flex;align-items:center;gap:11px;background:none;border:0;text-align:left;min-width:0}
 .logo{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:800 16px Sora,sans-serif;color:var(--on-acc);background:linear-gradient(135deg,var(--acc),var(--acc2))}
 .brand b{display:block;font:700 16px/1.25 Sora,sans-serif}
+.brand>i{display:none}
 .brand small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .sp{flex:1}
 .ib{position:relative;flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--line);background:var(--glass)}
@@ -52,15 +59,16 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .credit b{color:var(--ink);font-weight:700}
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
-<link id="appcss" rel="stylesheet" href="app.css?v=1" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="app.css?v=1"></noscript>
-<script src="app.js?v=1" defer></script>
+<link id="cssfx" rel="stylesheet" href="fusion.css?v=1" media="not all">
+<link id="appcss" rel="stylesheet" href="app.css?v=2" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
+<noscript><link rel="stylesheet" href="app.css?v=2"></noscript>
+<script src="app.js?v=3" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
   <header class="bar">
-    <button class="brand" data-act="home" aria-label="C# MCQ Quiz, go to home"><span class="logo" aria-hidden="true">C#</span><b>C# MCQ Quiz</b><small>Programming Language (CSE 141)</small></button>
+    <button class="brand" data-act="home" aria-label="C# MCQ Quiz, go to home"><span class="logo" aria-hidden="true">C#</span><b>C# MCQ Quiz</b><i aria-hidden="true">/</i><small>Programming Language (CSE 141)</small></button>
     <span class="sp"></span>
     <button class="ib" id="srch" data-act="search" title="Search all questions (Ctrl+K)" aria-label="Search all questions"></button>
     <button class="ib" id="kbd" data-act="keys" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
@@ -70,10 +78,30 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"><div class="home" aria-busy="true" aria-label="Loading"><div class="topics"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261205-h</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261206-a</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <noscript><p style="padding:24px;text-align:center">This quiz needs JavaScript.</p></noscript>
+<template id="tpl-splash">
+<div id="splash" role="dialog" aria-label="Loading C# MCQ Quiz">
+  <div class="glass sp-box">
+    <div class="sp-badge-wrap" aria-hidden="true">
+      <div class="sp-ring"></div>
+      <div class="sp-badge">C#</div>
+    </div>
+    <div class="sp-title">C# MCQ Quiz</div>
+    <div class="sp-sub">Programming Language (CSE 141)</div>
+    <div class="sp-term" aria-hidden="true">
+      <span class="ln"><span class="t-k">using</span> System;</span>
+      <span class="ln"><span class="t-k">var</span> app = <span class="t-k">new</span> <span class="t-n">QuizEngine</span>();</span>
+      <span class="ln">app.Run(<span class="t-s">"Ready!"</span>);<span class="caret"></span></span>
+    </div>
+    <div class="sp-bar" aria-hidden="true"><i></i></div>
+    <div class="sp-by">Made by <b>MohamedElshora</b></div>
+    <div class="sp-skip">Click anywhere to continue</div>
+  </div>
+</div>
+</template>
 </body>
 </html>
