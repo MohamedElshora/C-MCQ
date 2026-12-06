@@ -17,7 +17,7 @@ if(r.qm==='full')T='high';else if(r.qm==='lite')T='lite';else{var c=null;try{c=J
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
-var th=r.theme;if(/^(aurora|ocean|midnight|daylight|old-style|classic-indigo)$/.test(th))d.dataset.theme=th;
+var th=r.theme;if(/^(aurora|ocean|midnight|daylight|indigo-glass|classic-indigo)$/.test(th))d.dataset.theme=th;
 else if(th==='fusion'&&!window.IS_PHONE){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
@@ -27,7 +27,7 @@ else if(th==='fusion'&&!window.IS_PHONE){d.dataset.theme='fusion';d.dataset.look
 [data-theme=ocean]{--bg:#031b27;--b1:#0e8fb3;--b2:#2456d6;--b3:#12b89a;--ink:#eefcff;--mut:#9fc5d1;--acc:#3fd7ea;--acc2:#6ea8ff;--on-acc:#02222b;--solid:#0a2d3c;--code:rgba(0,13,20,.64);--t-k:#8fd4ff;--t-c:#6f98a6}
 [data-theme=midnight]{--bg:#000;--b1:#2b2f55;--b2:#1c3b4a;--b3:#33214a;--ink:#f5f6fa;--mut:#a3a7b8;--acc:#dfe3ff;--acc2:#9aa6ff;--on-acc:#05060f;--solid:#101116;--code:rgba(14,15,21,.85);--blob:.4}
 [data-theme=daylight]{--bg:#e8ecfb;--b1:#9aa4ff;--b2:#f2a7d8;--b3:#8fdcf0;--ink:#171a38;--mut:#50567e;--acc:#4a4fdc;--acc2:#8a3fd0;--on-acc:#fff;--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.55);--line:rgba(40,45,110,.14);--shine:rgba(255,255,255,.95);--solid:#fbfcff;--code:rgba(255,255,255,.72);--shadow:0 16px 44px rgba(60,70,150,.14);--ok:#067a53;--bad:#c4224a;--warn:#955a00;--t-k:#3b36c4;--t-s:#087252;--t-c:#6a7095;--t-n:#9a5300;--blob:.7;color-scheme:light}
-[data-theme=old-style]{--bg:#0f172a;--b1:#6366f1;--b2:#a855f7;--b3:#1e3a8a;--ink:#f1f5f9;--mut:#94a3b8;--acc:#818cf8;--acc2:#a855f7;--on-acc:#0b1220;--glass:rgba(30,41,59,.55);--glass2:rgba(30,41,59,.4);--line:rgba(255,255,255,.09);--shine:rgba(255,255,255,.07);--shadow:0 10px 40px rgba(0,0,0,.35);--solid:#1e293b;--code:#0b1220;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#64748b;--t-n:#fbbf24;--blob:.5}
+[data-theme=indigo-glass]{--bg:#0f172a;--b1:#6366f1;--b2:#a855f7;--b3:#1e3a8a;--ink:#f1f5f9;--mut:#94a3b8;--acc:#818cf8;--acc2:#a855f7;--on-acc:#0b1220;--glass:rgba(30,41,59,.55);--glass2:rgba(30,41,59,.4);--line:rgba(255,255,255,.09);--shine:rgba(255,255,255,.07);--shadow:0 10px 40px rgba(0,0,0,.35);--solid:#1e293b;--code:#0b1220;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#64748b;--t-n:#fbbf24;--blob:.5}
 [data-theme=classic-indigo]{--bg:#0f172a;--b1:#6366f1;--b2:#a855f7;--b3:#0f172a;--ink:#f1f5f9;--mut:#94a3b8;--acc:#6366f1;--acc2:#4f46e5;--on-acc:#fff;--glass:rgba(30,41,59,.55);--glass2:rgba(30,41,59,.55);--line:rgba(255,255,255,.1);--shine:rgba(255,255,255,.05);--shadow:0 10px 40px rgba(0,0,0,.35);--solid:#1e293b;--code:#0b1220;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#64748b;--t-n:#fbbf24;--blob:.3}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallback",Cairo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
@@ -62,9 +62,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
 <link id="cssfx" rel="stylesheet" href="fusion.css?v=2" media="not all">
-<link id="appcss" rel="stylesheet" href="app.css?v=6" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
-<noscript><link rel="stylesheet" href="app.css?v=6"></noscript>
-<script src="app.js?v=6" defer></script>
+<link id="appcss" rel="stylesheet" href="app.css?v=5" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
+<noscript><link rel="stylesheet" href="app.css?v=5"></noscript>
+<script src="app.js?v=5" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
