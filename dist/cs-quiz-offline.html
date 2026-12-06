@@ -1057,6 +1057,8 @@ html[data-theme=daylight] #tour-card .tc-warn{color:#7a4a00}
 /* tutorial buttons: no Fusion "magnetic" translate (it displaced the button and its focus ring) */
 #tour-card .btn,#tour-card .btn.p{translate:none!important;--tx:0px;--ty:0px}
 #tour-card .btn:focus-visible{outline:none!important;animation:none!important;box-shadow:0 0 0 2px #818cf8}
+/* Fusion's JS focus ring does not follow the moving tutorial card and was left floating; the card uses its own focus style */
+body:has(#tour-layer) #fring{display:none!important}
 </style>
 <style id="appcss" media="all">/* C# Quiz: themes, components, animations, quality tiers */
 @font-face{font-family:"Manrope Fallback";src:local("Arial");size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
