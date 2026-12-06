@@ -78,3 +78,10 @@ html[data-theme=amoled] body,html[data-theme=amoled]{background:#000}
 /* theme list group labels span the full row in every look */
 .themes>.tgrp{grid-column:1/-1}
 html[data-look=classic] .themes>.tgrp{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-top:.35rem}
+/* Graphics row has four buttons: put the label above them so the row never grows wider than the panel (also at 140% text) */
+.sw:has(>.seg){flex-wrap:wrap}
+.sw:has(>.seg)>span,.sw:has(>.seg)>.seg{flex:1 1 100%;min-width:0}
+.sw:has(>.seg)>.seg button{padding-inline:4px;white-space:nowrap}
+/* Settings is a grid: without this its single column grew to the widest unwrappable child and overflowed the panel at larger text sizes */
+.ov .modal{grid-template-columns:minmax(0,1fr)}
+.ov .modal .btn{white-space:normal}

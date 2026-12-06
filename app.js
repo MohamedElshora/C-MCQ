@@ -144,7 +144,7 @@ const U={qm:'full',qmUser:false,fs:1,strip:true,theme:'fusion',finalOnly:false,s
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
-  if(/^(auto|full|lite)$/.test(r.qm))U.qm=r.qm;
+  if(/^(auto|full|balanced|lite)$/.test(r.qm))U.qm=r.qm;
   /* older saves have no flag: anything other than the default 'full' must have been picked by hand */
   U.qmUser=typeof r.qmUser==='boolean'?r.qmUser:U.qm!=='full';
   if(r.vol>=0&&r.vol<=100)U.vol=+r.vol;
@@ -300,7 +300,7 @@ function settings(){
     <div class="sw"><span>Text size</span>${stepper()}</div>
     <label class="sw">Animations<input type="checkbox" data-ui="motion" ${U.motion?'checked':''}></label>
     <label class="sw">Go to next question automatically<input type="checkbox" data-ui="auto" ${U.auto?'checked':''}></label>
-    <div class="sw"><span>Graphics<small style="display:block;opacity:.7;font-size:.85em">${gfxNote()}</small></span><div class="seg" role="group" aria-label="Graphics quality">${[['auto','Auto'],['full','Full'],['lite','Lite']].map(([v,l])=>`<button data-qm="${v}" aria-pressed="${gfxOn(v)}">${l}</button>`).join('')}</div></div>
+    <div class="sw"><span>Graphics<small style="display:block;opacity:.7;font-size:.85em">${gfxNote()}</small></span><div class="seg" role="group" aria-label="Graphics quality">${[['auto','Auto'],['full','Full'],['balanced','Balanced'],['lite','Lite']].map(([v,l])=>`<button data-qm="${v}" aria-pressed="${gfxOn(v)}">${l}</button>`).join('')}</div></div>
     <label class="sw">Startup animation sound<input type="checkbox" data-ui="isound" ${U.isound?'checked':''}></label>
     <button class="btn" data-replay>Replay startup animation</button>
     <button class="btn" data-tour>Replay tutorial</button>
@@ -317,7 +317,7 @@ function settings(){
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
-function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');else if(window.IS_PHONE)applyQM();SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
+function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');else if(window.IS_PHONE||U.qm==='balanced')applyQM();SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
 function themeMenu(open){
   const p=$('#pop');p.hidden=!open;$('#thm').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -1204,9 +1204,9 @@ function setTier(t){const d=document.documentElement;if(forceBal())t='balanced';
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
   const gp=window.csqGPU?csqGPU():0;
   return (m&&m<=2)||p<=2||gp===2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||gp===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
-function applyQM(){const v=U.qm;if(v==='full')setTier('high');else if(v==='lite')setTier('lite');else{const c=store.get('csq-tier');setTier(c&&TIERS.includes(c.tier)?c.tier:hintTier());tune(true)}}
+function applyQM(){const v=U.qm;if(v==='full')setTier('high');else if(v==='balanced')setTier('balanced');else if(v==='lite')setTier('lite');else{const c=store.get('csq-tier');setTier(c&&TIERS.includes(c.tier)?c.tier:hintTier());tune(true)}}
 const gfxOn=v=>U.qm===v&&!forceBal();
-const gfxNote=()=>forceBal()?'Balanced on phones for glass themes. Pick a mode to change it':U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device';
+const gfxNote=()=>forceBal()?'Balanced on phones for glass themes. Pick a mode to change it':U.qm==='balanced'?'Lighter effects, easier on battery':U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device';
 function setQM(v,manual){U.qm=v;if(manual)U.qmUser=true;saveUI();applyQM()}
 /* measure real frame times for ~1.6 s (during the intro or the first screen) and move one step up or down */
 function probe(ms){return new Promise(done=>{const d=[];let prev=0,t0=0,bad=false;const vis=()=>{bad=true};document.addEventListener('visibilitychange',vis,{once:true});

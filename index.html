@@ -19,7 +19,7 @@
 window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
 var fz=[.9,1,1.12,1.25,1.4][r.fs];if(fz)d.style.setProperty('--fs',fz);
-if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(classic-indigo|light|dark|amoled)$/.test(r.theme))T='high';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
+if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(classic-indigo|light|dark|amoled)$/.test(r.theme))T='high';else if(r.qm==='balanced')T='balanced';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 if(window.IS_PHONE&&/^(aurora|ocean|midnight|daylight)$/.test(r.theme||'')&&!(typeof r.qmUser==='boolean'?r.qmUser:(r.qm&&r.qm!=='full')))T='balanced';
@@ -68,10 +68,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
 <link id="cssfx" rel="stylesheet" href="fusion.css?v=5" media="not all">
-<link id="extras" rel="stylesheet" href="extras.css?v=9">
+<link id="extras" rel="stylesheet" href="extras.css?v=11">
 <link id="appcss" rel="stylesheet" href="app.css?v=11" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
 <noscript><link rel="stylesheet" href="app.css?v=11"></noscript>
-<script src="app.js?v=20" defer></script>
+<script src="app.js?v=21" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
