@@ -121,13 +121,16 @@ const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.ge
 const THEMES=[
  ['fusion','Fusion','#0b0d24','#a5a0ff','fusion','#e58bd6'],
  ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8'],
- ['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
+ ['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5','flat'],
+ ['light','Light','#f4f6fb','#4f46e5','classic','#c7d2fe','flat'],['dark','Dark','#16181d','#6366f1','classic','#2b2f36','flat'],['amoled','AMOLED Black','#000000','#6366f1','classic','#1c1c1c','flat']];
+/* flat, opaque, no-blur themes: the lightest on GPU and battery, never auto-downgraded */
+const FLAT=['classic-indigo','light','dark','amoled'];
 /* Fusion is not offered on phones; a phone that had it saved falls back to Aurora */
 if(window.IS_PHONE)THEMES.splice(THEMES.findIndex(t=>t[0]==='fusion'),1);
-const GROUPS=[['fusion','New mix'],['classic','Classic glass']];
+const GROUPS=[['fusion','New mix'],['classic','Classic glass'],['flat','Flat · light & dark (fastest)']];
 const lookOf=n=>(THEMES.find(t=>t[0]===n)||THEMES[1])[4],look=()=>lookOf(U.theme);
 const swatch=t=>`radial-gradient(circle at 20% 20%,${t[3]},transparent 70%),radial-gradient(circle at 90% 90%,${t[5]},transparent 70%),${t[2]}`;
-const themeList=(attr)=>GROUPS.filter(g=>THEMES.some(t=>t[4]===g[0])).map(g=>`<span class="tgrp">${g[1]}</span>`+THEMES.filter(t=>t[4]===g[0]).map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t)}"></span>${t[1]}</button>`).join('')).join('');
+const themeList=(attr)=>GROUPS.filter(g=>THEMES.some(t=>(t[6]||t[4])===g[0])).map(g=>`<span class="tgrp">${g[1]}</span>`+THEMES.filter(t=>(t[6]||t[4])===g[0]).map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t)}"></span>${t[1]}</button>`).join('')).join('');
 let CUR=null;
 /* classic and Fusion each own a stylesheet set; only the active look's sheets are switched on */
 function applyLook(){const l=look(),on={'css-crit':l==='classic',appcss:l==='classic',cssfx:l==='fusion'};
@@ -314,7 +317,7 @@ function settings(){
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
-function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(n==='classic-indigo'&&U.qm!=='lite')setTier('high');SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
+function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
 function themeMenu(open){
   const p=$('#pop');p.hidden=!open;$('#thm').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -1194,7 +1197,7 @@ function playIntro(replay){
 
 /* ---------- adaptive graphics quality ---------- */
 const TIERS=['lite','balanced','high'];
-function setTier(t){const d=document.documentElement;if(U.theme==='classic-indigo'&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
+function setTier(t){const d=document.documentElement;if(FLAT.includes(U.theme)&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
   const gp=window.csqGPU?csqGPU():0;
   return (m&&m<=2)||p<=2||gp===2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||gp===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
@@ -1305,7 +1308,7 @@ async function resetAll(){
 const TOUR_STEPS=[
   {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All topics, or the mixed AI practice tabs. Your best score shows on each card.'},
   {sel:['#app [data-act="start"]'],t:'Shuffle and practise',d:'Shuffle questions, filter to past final-exam questions only, then start. Keys: 1–4 answer, ← → move, F flag.'},
-  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'In Settings, pick Fusion, Aurora, Ocean, Midnight, Daylight or Classic Indigo Slate. You can also use the palette button in the top bar.',w:'⚠️ Themes other than Classic Indigo Slate use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
+  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'In Settings, pick Fusion, Aurora, Ocean, Midnight, Daylight, or the flat Classic Indigo Slate, Light, Dark and AMOLED Black. You can also use the palette button in the top bar.',w:'⚠️ Themes other than the flat ones (Classic Indigo Slate, Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
   {modal:1,sel:['.modal .fs'],up:1,t:'Text size',d:'Use A− and A+ to resize all text, including settings and code blocks. Code views also have their own size buttons.'},
   {modal:1,sel:['.modal .pwa'],t:'Install it like an app',d:'Tap Install App here to add it to your PC or phone home screen (or use the install icon in the Chrome/Edge address bar). On iPhone: Share, then Add to Home Screen. It then works offline.'},
 ];

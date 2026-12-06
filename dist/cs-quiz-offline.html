@@ -16,11 +16,11 @@
 window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
 var fz=[.9,1,1.12,1.25,1.4][r.fs];if(fz)d.style.setProperty('--fs',fz);
-if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||r.theme==='classic-indigo')T='high';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
+if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(classic-indigo|light|dark|amoled)$/.test(r.theme))T='high';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
-var th=r.theme||(window.IS_PHONE?'':'fusion');if(/^(aurora|ocean|midnight|daylight|classic-indigo)$/.test(th))d.dataset.theme=th;
+var th=r.theme||(window.IS_PHONE?'':'fusion');if(/^(aurora|ocean|midnight|daylight|classic-indigo|light|dark|amoled)$/.test(th))d.dataset.theme=th;
 else if(th==='fusion'&&!window.IS_PHONE){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
@@ -1022,7 +1022,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
 /* Performance warning: pure CSS, driven by html[data-theme] */
 .theme-perf-warn{display:none;align-items:flex-start;gap:.5rem;margin-top:.75rem;padding:.65rem .85rem;border-radius:.75rem;font-size:.75rem;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35)}
-:root:not([data-theme="classic-indigo"]) .theme-perf-warn{display:flex}
+:root:not([data-theme="classic-indigo"]):not([data-theme="light"]):not([data-theme="dark"]):not([data-theme="amoled"]) .theme-perf-warn{display:flex}
 html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,158,11,.16)}
 
 /* Install + danger zone */
@@ -1053,12 +1053,40 @@ html[data-look=fusion] .sw input:checked{background:var(--accent);border-color:v
 
 /* tutorial: yellow performance disclaimer */
 #tour-card .tc-warn{margin-top:.7em;padding:.6em .75em;border-radius:.7em;font-size:.85em;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.45)}
-html[data-theme=daylight] #tour-card .tc-warn{color:#7a4a00}
+html[data-theme=daylight] #tour-card .tc-warn,html[data-theme=light] #tour-card .tc-warn{color:#7a4a00}
 /* tutorial buttons: no Fusion "magnetic" translate (it displaced the button and its focus ring) */
 #tour-card .btn,#tour-card .btn.p{translate:none!important;--tx:0px;--ty:0px}
 #tour-card .btn:focus-visible{outline:none!important;animation:none!important;box-shadow:0 0 0 2px #818cf8}
 /* Fusion's JS focus ring does not follow the moving tutorial card and was left floating; the card uses its own focus style */
 body:has(#tour-layer) #fring{display:none!important}
+
+/* ---- Flat themes: Light, Dark, AMOLED (same flat, opaque, no-blur treatment as Classic Indigo Slate) ---- */
+html[data-theme=light]{--bg:#f4f6fb;--b1:#f4f6fb;--b2:#f4f6fb;--b3:#f4f6fb;--ink:#0f172a;--mut:#55607a;--acc:#4f46e5;--acc2:#4f46e5;--on-acc:#fff;--glass:#fff;--glass2:#fff;--line:#dfe4ee;--shine:transparent;--shadow:0 8px 24px rgba(15,23,42,.08);--solid:#fff;--code:#f1f4fb;--ok:#067a53;--bad:#c4224a;--warn:#955a00;--t-k:#3b36c4;--t-s:#087252;--t-c:#6a7095;--t-n:#9a5300;--blob:0;color-scheme:light;
+ --f-card:#fff;--f-cardb:#dfe4ee;--f-opt:#fff;--f-optb:#d5dbe8;--f-hov:#f1f4fb;--f-hovb:#aab4cc;--f-key:#e6eaf3;--f-keyc:#1e293b;--f-btn:#fff;--f-btnb:#cfd6e4;--f-okbg:#e7f8f0;--f-okb:#067a53;--f-badbg:#fdecef;--f-badb:#c4224a;--f-acc:#4f46e5;--f-accb:#6366f1;--f-acch:#4338ca;--f-glow:0 4px 14px rgba(79,70,229,.3);--f-okkey:#067a53;--f-badkey:#c4224a;--f-keyon:#fff}
+html[data-theme=dark]{--bg:#16181d;--b1:#16181d;--b2:#16181d;--b3:#16181d;--ink:#e8eaed;--mut:#9aa0a6;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#1e2127;--glass2:#1e2127;--line:#2b2f36;--shine:transparent;--shadow:0 8px 24px rgba(0,0,0,.35);--solid:#1e2127;--code:#101215;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#7d8590;--t-n:#fbbf24;--blob:0;color-scheme:dark;
+ --f-card:#1e2127;--f-cardb:#2b2f36;--f-opt:#1a1d22;--f-optb:#2b2f36;--f-hov:#22262c;--f-hovb:#3a3f47;--f-key:#30343b;--f-keyc:#e8eaed;--f-btn:#262a31;--f-btnb:#343942;--f-okbg:#14281f;--f-okb:#34d399;--f-badbg:#2c1a1f;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#818cf8;--f-acch:#4f46e5;--f-glow:0 0 16px rgba(99,102,241,.4);--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
+html[data-theme=amoled]{--bg:#000;--b1:#000;--b2:#000;--b3:#000;--ink:#ececec;--mut:#8a8a8a;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#0a0a0a;--glass2:#0a0a0a;--line:#1c1c1c;--shine:transparent;--shadow:none;--solid:#0a0a0a;--code:#050505;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#707070;--t-n:#fbbf24;--blob:0;color-scheme:dark;
+ --f-card:#0a0a0a;--f-cardb:#1c1c1c;--f-opt:#000;--f-optb:#222;--f-hov:#0f0f0f;--f-hovb:#333;--f-key:#1a1a1a;--f-keyc:#e5e5e5;--f-btn:#111;--f-btnb:#262626;--f-okbg:#03150f;--f-okb:#34d399;--f-badbg:#1a070c;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#818cf8;--f-acch:#4f46e5;--f-glow:none;--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .bg{display:none}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *::before,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt{background:var(--f-opt);border-color:var(--f-optb);border-radius:14px}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt .key{background:var(--f-key);color:var(--f-keyc);border-color:transparent;border-radius:8px}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt:hover:not(:disabled){background:var(--f-hov);border-color:var(--f-hovb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.ok{background:var(--f-okbg);border-color:var(--f-okb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.bad{background:var(--f-badbg);border-color:var(--f-badb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .qcard,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .glass{background:var(--f-card);border:1px solid var(--f-cardb);box-shadow:var(--shadow)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .btn,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .ib{background:var(--f-btn);border-color:var(--f-btnb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .btn.p{background:var(--f-acc);border-color:var(--f-accb);color:#fff;box-shadow:var(--f-glow)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .btn.p:hover:not(:disabled){background:var(--f-acch)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.sel .key{background:var(--f-acc);color:#fff}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.ok .key{background:var(--f-okkey);color:#fff}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.bad .key{background:var(--f-badkey);color:#fff}
+html[data-theme=dark] .opt.ok .key,html[data-theme=dark] .opt.bad .key,html[data-theme=amoled] .opt.ok .key,html[data-theme=amoled] .opt.bad .key{color:#0b1220}
+html[data-theme=light] .ov{background:rgba(30,34,80,.45)}
+html[data-theme=amoled] body,html[data-theme=amoled]{background:#000}
+/* theme list group labels span the full row in every look */
+.themes>.tgrp{grid-column:1/-1}
+html[data-look=classic] .themes>.tgrp{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-top:.35rem}
 </style>
 <style id="appcss" media="all">/* C# Quiz: themes, components, animations, quality tiers */
 @font-face{font-family:"Manrope Fallback";src:local("Arial");size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
@@ -2055,13 +2083,16 @@ const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.ge
 const THEMES=[
  ['fusion','Fusion','#0b0d24','#a5a0ff','fusion','#e58bd6'],
  ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8'],
- ['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
+ ['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5','flat'],
+ ['light','Light','#f4f6fb','#4f46e5','classic','#c7d2fe','flat'],['dark','Dark','#16181d','#6366f1','classic','#2b2f36','flat'],['amoled','AMOLED Black','#000000','#6366f1','classic','#1c1c1c','flat']];
+/* flat, opaque, no-blur themes: the lightest on GPU and battery, never auto-downgraded */
+const FLAT=['classic-indigo','light','dark','amoled'];
 /* Fusion is not offered on phones; a phone that had it saved falls back to Aurora */
 if(window.IS_PHONE)THEMES.splice(THEMES.findIndex(t=>t[0]==='fusion'),1);
-const GROUPS=[['fusion','New mix'],['classic','Classic glass']];
+const GROUPS=[['fusion','New mix'],['classic','Classic glass'],['flat','Flat · light & dark (fastest)']];
 const lookOf=n=>(THEMES.find(t=>t[0]===n)||THEMES[1])[4],look=()=>lookOf(U.theme);
 const swatch=t=>`radial-gradient(circle at 20% 20%,${t[3]},transparent 70%),radial-gradient(circle at 90% 90%,${t[5]},transparent 70%),${t[2]}`;
-const themeList=(attr)=>GROUPS.filter(g=>THEMES.some(t=>t[4]===g[0])).map(g=>`<span class="tgrp">${g[1]}</span>`+THEMES.filter(t=>t[4]===g[0]).map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t)}"></span>${t[1]}</button>`).join('')).join('');
+const themeList=(attr)=>GROUPS.filter(g=>THEMES.some(t=>(t[6]||t[4])===g[0])).map(g=>`<span class="tgrp">${g[1]}</span>`+THEMES.filter(t=>(t[6]||t[4])===g[0]).map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t)}"></span>${t[1]}</button>`).join('')).join('');
 let CUR=null;
 /* classic and Fusion each own a stylesheet set; only the active look's sheets are switched on */
 function applyLook(){const l=look(),on={'css-crit':l==='classic',appcss:l==='classic',cssfx:l==='fusion'};
@@ -2248,7 +2279,7 @@ function settings(){
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
-function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(n==='classic-indigo'&&U.qm!=='lite')setTier('high');SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
+function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
 function themeMenu(open){
   const p=$('#pop');p.hidden=!open;$('#thm').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -3128,7 +3159,7 @@ function playIntro(replay){
 
 /* ---------- adaptive graphics quality ---------- */
 const TIERS=['lite','balanced','high'];
-function setTier(t){const d=document.documentElement;if(U.theme==='classic-indigo'&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
+function setTier(t){const d=document.documentElement;if(FLAT.includes(U.theme)&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
   const gp=window.csqGPU?csqGPU():0;
   return (m&&m<=2)||p<=2||gp===2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||gp===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
@@ -3239,7 +3270,7 @@ async function resetAll(){
 const TOUR_STEPS=[
   {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All topics, or the mixed AI practice tabs. Your best score shows on each card.'},
   {sel:['#app [data-act="start"]'],t:'Shuffle and practise',d:'Shuffle questions, filter to past final-exam questions only, then start. Keys: 1–4 answer, ← → move, F flag.'},
-  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'In Settings, pick Fusion, Aurora, Ocean, Midnight, Daylight or Classic Indigo Slate. You can also use the palette button in the top bar.',w:'⚠️ Themes other than Classic Indigo Slate use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
+  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'In Settings, pick Fusion, Aurora, Ocean, Midnight, Daylight, or the flat Classic Indigo Slate, Light, Dark and AMOLED Black. You can also use the palette button in the top bar.',w:'⚠️ Themes other than the flat ones (Classic Indigo Slate, Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
   {modal:1,sel:['.modal .fs'],up:1,t:'Text size',d:'Use A− and A+ to resize all text, including settings and code blocks. Code views also have their own size buttons.'},
   {modal:1,sel:['.modal .pwa'],t:'Install it like an app',d:'Tap Install App here to add it to your PC or phone home screen (or use the install icon in the Chrome/Edge address bar). On iPhone: Share, then Add to Home Screen. It then works offline.'},
 ];

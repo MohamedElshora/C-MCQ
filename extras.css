@@ -13,7 +13,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
 /* Performance warning: pure CSS, driven by html[data-theme] */
 .theme-perf-warn{display:none;align-items:flex-start;gap:.5rem;margin-top:.75rem;padding:.65rem .85rem;border-radius:.75rem;font-size:.75rem;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35)}
-:root:not([data-theme="classic-indigo"]) .theme-perf-warn{display:flex}
+:root:not([data-theme="classic-indigo"]):not([data-theme="light"]):not([data-theme="dark"]):not([data-theme="amoled"]) .theme-perf-warn{display:flex}
 html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,158,11,.16)}
 
 /* Install + danger zone */
@@ -44,9 +44,37 @@ html[data-look=fusion] .sw input:checked{background:var(--accent);border-color:v
 
 /* tutorial: yellow performance disclaimer */
 #tour-card .tc-warn{margin-top:.7em;padding:.6em .75em;border-radius:.7em;font-size:.85em;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.45)}
-html[data-theme=daylight] #tour-card .tc-warn{color:#7a4a00}
+html[data-theme=daylight] #tour-card .tc-warn,html[data-theme=light] #tour-card .tc-warn{color:#7a4a00}
 /* tutorial buttons: no Fusion "magnetic" translate (it displaced the button and its focus ring) */
 #tour-card .btn,#tour-card .btn.p{translate:none!important;--tx:0px;--ty:0px}
 #tour-card .btn:focus-visible{outline:none!important;animation:none!important;box-shadow:0 0 0 2px #818cf8}
 /* Fusion's JS focus ring does not follow the moving tutorial card and was left floating; the card uses its own focus style */
 body:has(#tour-layer) #fring{display:none!important}
+
+/* ---- Flat themes: Light, Dark, AMOLED (same flat, opaque, no-blur treatment as Classic Indigo Slate) ---- */
+html[data-theme=light]{--bg:#f4f6fb;--b1:#f4f6fb;--b2:#f4f6fb;--b3:#f4f6fb;--ink:#0f172a;--mut:#55607a;--acc:#4f46e5;--acc2:#4f46e5;--on-acc:#fff;--glass:#fff;--glass2:#fff;--line:#dfe4ee;--shine:transparent;--shadow:0 8px 24px rgba(15,23,42,.08);--solid:#fff;--code:#f1f4fb;--ok:#067a53;--bad:#c4224a;--warn:#955a00;--t-k:#3b36c4;--t-s:#087252;--t-c:#6a7095;--t-n:#9a5300;--blob:0;color-scheme:light;
+ --f-card:#fff;--f-cardb:#dfe4ee;--f-opt:#fff;--f-optb:#d5dbe8;--f-hov:#f1f4fb;--f-hovb:#aab4cc;--f-key:#e6eaf3;--f-keyc:#1e293b;--f-btn:#fff;--f-btnb:#cfd6e4;--f-okbg:#e7f8f0;--f-okb:#067a53;--f-badbg:#fdecef;--f-badb:#c4224a;--f-acc:#4f46e5;--f-accb:#6366f1;--f-acch:#4338ca;--f-glow:0 4px 14px rgba(79,70,229,.3);--f-okkey:#067a53;--f-badkey:#c4224a;--f-keyon:#fff}
+html[data-theme=dark]{--bg:#16181d;--b1:#16181d;--b2:#16181d;--b3:#16181d;--ink:#e8eaed;--mut:#9aa0a6;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#1e2127;--glass2:#1e2127;--line:#2b2f36;--shine:transparent;--shadow:0 8px 24px rgba(0,0,0,.35);--solid:#1e2127;--code:#101215;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#7d8590;--t-n:#fbbf24;--blob:0;color-scheme:dark;
+ --f-card:#1e2127;--f-cardb:#2b2f36;--f-opt:#1a1d22;--f-optb:#2b2f36;--f-hov:#22262c;--f-hovb:#3a3f47;--f-key:#30343b;--f-keyc:#e8eaed;--f-btn:#262a31;--f-btnb:#343942;--f-okbg:#14281f;--f-okb:#34d399;--f-badbg:#2c1a1f;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#818cf8;--f-acch:#4f46e5;--f-glow:0 0 16px rgba(99,102,241,.4);--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
+html[data-theme=amoled]{--bg:#000;--b1:#000;--b2:#000;--b3:#000;--ink:#ececec;--mut:#8a8a8a;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#0a0a0a;--glass2:#0a0a0a;--line:#1c1c1c;--shine:transparent;--shadow:none;--solid:#0a0a0a;--code:#050505;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#707070;--t-n:#fbbf24;--blob:0;color-scheme:dark;
+ --f-card:#0a0a0a;--f-cardb:#1c1c1c;--f-opt:#000;--f-optb:#222;--f-hov:#0f0f0f;--f-hovb:#333;--f-key:#1a1a1a;--f-keyc:#e5e5e5;--f-btn:#111;--f-btnb:#262626;--f-okbg:#03150f;--f-okb:#34d399;--f-badbg:#1a070c;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#818cf8;--f-acch:#4f46e5;--f-glow:none;--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .bg{display:none}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *::before,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt{background:var(--f-opt);border-color:var(--f-optb);border-radius:14px}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt .key{background:var(--f-key);color:var(--f-keyc);border-color:transparent;border-radius:8px}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt:hover:not(:disabled){background:var(--f-hov);border-color:var(--f-hovb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.ok{background:var(--f-okbg);border-color:var(--f-okb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.bad{background:var(--f-badbg);border-color:var(--f-badb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .qcard,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .glass{background:var(--f-card);border:1px solid var(--f-cardb);box-shadow:var(--shadow)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .btn,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .ib{background:var(--f-btn);border-color:var(--f-btnb)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .btn.p{background:var(--f-acc);border-color:var(--f-accb);color:#fff;box-shadow:var(--f-glow)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .btn.p:hover:not(:disabled){background:var(--f-acch)}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.sel .key{background:var(--f-acc);color:#fff}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.ok .key{background:var(--f-okkey);color:#fff}
+html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt.bad .key{background:var(--f-badkey);color:#fff}
+html[data-theme=dark] .opt.ok .key,html[data-theme=dark] .opt.bad .key,html[data-theme=amoled] .opt.ok .key,html[data-theme=amoled] .opt.bad .key{color:#0b1220}
+html[data-theme=light] .ov{background:rgba(30,34,80,.45)}
+html[data-theme=amoled] body,html[data-theme=amoled]{background:#000}
+/* theme list group labels span the full row in every look */
+.themes>.tgrp{grid-column:1/-1}
+html[data-look=classic] .themes>.tgrp{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-top:.35rem}
