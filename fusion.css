@@ -222,7 +222,7 @@ kbd{font:500 11px var(--mono);padding:3px 7px;border-radius:7px;background:var(-
 .xr li:not(.co)::before{content:"";position:absolute;left:2px;top:.7em;width:5px;height:5px;background:var(--ink-3);transform:rotate(45deg)}
 .xr li.co{padding:10px 14px;border:1px solid color-mix(in srgb,var(--k) 35%,transparent);border-left:3px solid var(--k);border-radius:8px;background:color-mix(in srgb,var(--k) 8%,var(--surface));color:var(--ink)}
 .co em{display:block;font:italic 500 12.5px var(--serif);letter-spacing:.02em;color:var(--k);margin-bottom:2px}
-.co.key{--k:var(--ok)}.co.trap{--k:var(--warn)}
+.co.kp{--k:var(--ok)}.co.trap{--k:var(--warn)}
 @keyframes pulse{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 38%,transparent)}to{box-shadow:0 0 0 14px transparent}}
 @keyframes nudge{0%,100%{transform:none}30%{transform:translateX(-3px)}65%{transform:translateX(2px)}}
 

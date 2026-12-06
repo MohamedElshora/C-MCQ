@@ -117,7 +117,8 @@ const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.ge
 /* ---------- settings ---------- */
 const THEMES=[
  ['fusion','Fusion','#0b0d24','#a5a0ff','fusion','#e58bd6'],
- ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8']];
+ ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8'],
+ ['indigo-glass','Midnight Indigo','#0f172a','#6366f1','classic','#a855f7'],['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
 /* Fusion is not offered on phones; a phone that had it saved falls back to Aurora */
 if(window.IS_PHONE)THEMES.splice(THEMES.findIndex(t=>t[0]==='fusion'),1);
 const GROUPS=[['fusion','New mix'],['classic','Classic glass']];
@@ -551,7 +552,7 @@ function feedback(){
   const q=S.qs[S.i],a=S.ans[S.i];if(a===null||exam())return'';
   const ok=a===q.a,P=SPL(q.e||'');let ki=-1,ti=-1;
   if(P.length>1){ki=P.findIndex(s=>KEYRX.test(s));ti=P.findIndex((s,j)=>j!==ki&&TRAPRX.test(s))}
-  const li=P.map((s,j)=>`<li style="--n:${j}"${j===ki?' class="co key"><em>Key point</em>':j===ti?' class="co trap"><em>Common trap</em>':'>'}${esc(s)}</li>`).join('');
+  const li=P.map((s,j)=>`<li style="--n:${j}"${j===ki?' class="co kp"><em>Key point</em>':j===ti?' class="co trap"><em>Common trap</em>':'>'}${esc(s)}</li>`).join('');
   return `<div class="xw"><div class="fb xp" style="--c:var(${ok?'--ok':'--bad'})" role="status"><div class="xh"><strong>${ok?'Correct!':'Not quite.'}</strong>${ok?'':`<span class="yours">You chose ${L[a]}</span>`}</div><div class="xa"><span class="key">${L[q.a]}</span><span dir="auto">${esc(q.o[q.a])}</span></div>${li?`<ul class="xr" dir="auto">${li}</ul>`:''}</div></div>`;
 }
 const nextLabel=()=>S.i<S.qs.length-1?'Next':'See results';
