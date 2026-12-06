@@ -118,7 +118,7 @@ const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.ge
 const THEMES=[
  ['fusion','Fusion','#0b0d24','#a5a0ff','fusion','#e58bd6'],
  ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8'],
- ['indigo-glass','Midnight Indigo','#0f172a','#6366f1','classic','#a855f7'],['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
+ ['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
 /* Fusion is not offered on phones; a phone that had it saved falls back to Aurora */
 if(window.IS_PHONE)THEMES.splice(THEMES.findIndex(t=>t[0]==='fusion'),1);
 const GROUPS=[['fusion','New mix'],['classic','Classic glass']];
@@ -757,7 +757,7 @@ const ACT={
   missed:()=>begin(S.qs.filter((q,k)=>S.ans[k]!==q.a),'missed',S.lbl),
   more:rvMore,
   filter:v=>{S.filter=v;SFX.tap();$$('[data-act=filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#review').innerHTML=reviewList();rvWatch()},
-  sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{setTheme(v);const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5);themeMenu(false);$('#thm').focus()},
+  lagyes:()=>{$$('.lagt').forEach(e=>e.remove());setTheme(LAGT);toast('Switched to Classic Indigo Slate')},lagno:()=>$$('.lagt').forEach(e=>e.remove()),sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{setTheme(v);const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5);themeMenu(false);$('#thm').focus()},
   search:()=>{SFX.tap();openSearch()},star:toggleStar,stats:async()=>{SFX.tap();if(!await withData(0))return;S.view='stats';render();toTop()},
   dstar:async()=>{if(await withData(0))drill(starQs(),'star','Starred')},dwrong:async()=>{if(await withData(0))drill(wrongQs(),'wrong','Retry queue')},
   mfilter:v=>{S.mf=v;SFX.tap();$$('[data-act=mfilter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('.cells').innerHTML=mapCells()},
@@ -1196,7 +1196,17 @@ async function tune(force){if(U.qm!=='auto'||document.hidden)return;const c=stor
   store.set('csq-tier',{tier:t,ts:Date.now(),med:Math.round(m.med*10)/10});setTier(t)}
 /* watchdog: sustained long frames (thermal throttling, battery saver) step the quality down once */
 let JK=[],JD=0;const JT0=performance.now();
-function jank(){const n=performance.now();if(n-JT0<6000||JD||U.qm!=='auto')return;JK=JK.filter(x=>n-x<10000);JK.push(n);
+/* lag hint: after repeated slow frames, offer the flat, opaque Classic Indigo Slate theme (once a day at most) */
+const LAGT='classic-indigo';let LK=[],LH=0;
+function lagHint(n){if(LH||U.theme===LAGT||!THEMES.some(t=>t[0]===LAGT))return;
+  const z=store.get('csq-lagask');if(z&&Date.now()-z<864e5)return;
+  LK=LK.filter(x=>n-x<10000);LK.push(n);if(LK.length<5)return;LH=1;store.set('csq-lagask',Date.now());
+  setTimeout(showLag,3000)}
+function showLag(){if(U.theme===LAGT)return;
+  $$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast lagt';d.setAttribute('role','status');
+  d.innerHTML='<span>The site seems to be lagging. Try the lightest theme.</span><button class="go" data-act="lagyes">Switch to Classic Indigo</button><button data-act="lagno" aria-label="Dismiss">Not now</button>';
+  document.body.append(d);setTimeout(()=>d.remove(),15000)}
+function jank(){const n=performance.now();if(n-JT0>=6000)lagHint(n);if(n-JT0<6000||JD||U.qm!=='auto')return;JK=JK.filter(x=>n-x<10000);JK.push(n);
   if(JK.length>=6){const i=TIERS.indexOf(tier());if(i>0){JD=1;const t=TIERS[i-1];store.set('csq-tier',{tier:t,ts:Date.now()});setTier(t);toast('Switched to smoother graphics (Settings → Graphics)')}}}
 try{if(PerformanceObserver.supportedEntryTypes&&PerformanceObserver.supportedEntryTypes.includes('long-animation-frame'))
   new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.duration>=80&&e.renderStart)jank()}).observe({type:'long-animation-frame'})}catch(e){}
