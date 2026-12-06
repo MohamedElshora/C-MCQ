@@ -118,7 +118,7 @@ const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.ge
 const THEMES=[
  ['fusion','Fusion','#0b0d24','#a5a0ff','fusion','#e58bd6'],
  ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8'],
- ['indigo-glass','Midnight Indigo','#0f172a','#6366f1','classic','#a855f7'],['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
+ ['old-style','Old Style','#0f172a','#6366f1','classic','#a855f7'],['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5']];
 /* Fusion is not offered on phones; a phone that had it saved falls back to Aurora */
 if(window.IS_PHONE)THEMES.splice(THEMES.findIndex(t=>t[0]==='fusion'),1);
 const GROUPS=[['fusion','New mix'],['classic','Classic glass']];
