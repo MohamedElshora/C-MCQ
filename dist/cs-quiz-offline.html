@@ -12,16 +12,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* graphics tier and saved theme, applied before first paint (GPU detection runs later, in app.js) */
-/* the Fusion theme is not offered on phones: it relies on heavy blur and moving blobs */
+/* phones: classic glass themes start in Balanced graphics unless the user chose a Graphics mode by hand */
 window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
 var fz=[.9,1,1.12,1.25,1.4][r.fs];if(fz)d.style.setProperty('--fs',fz);
 if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(classic-indigo|light|dark|amoled)$/.test(r.theme))T='high';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
+if(window.IS_PHONE&&/^(aurora|ocean|midnight|daylight)$/.test(r.theme||'')&&!(typeof r.qmUser==='boolean'?r.qmUser:(r.qm&&r.qm!=='full')))T='balanced';
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
-var th=r.theme||(window.IS_PHONE?'':'fusion');if(/^(aurora|ocean|midnight|daylight|classic-indigo|light|dark|amoled)$/.test(th))d.dataset.theme=th;
-else if(th==='fusion'&&!window.IS_PHONE){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
+var th=r.theme||'fusion';if(/^(aurora|ocean|midnight|daylight|classic-indigo|light|dark|amoled)$/.test(th))d.dataset.theme=th;
+else if(th==='fusion'){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
 <style id="css-crit">
@@ -2087,8 +2088,6 @@ const THEMES=[
  ['light','Light','#f4f6fb','#4f46e5','classic','#c7d2fe','flat'],['dark','Dark','#16181d','#6366f1','classic','#2b2f36','flat'],['amoled','AMOLED Black','#000000','#6366f1','classic','#1c1c1c','flat']];
 /* flat, opaque, no-blur themes: the lightest on GPU and battery, never auto-downgraded */
 const FLAT=['classic-indigo','light','dark','amoled'];
-/* Fusion is not offered on phones; a phone that had it saved falls back to Aurora */
-if(window.IS_PHONE)THEMES.splice(THEMES.findIndex(t=>t[0]==='fusion'),1);
 const GROUPS=[['fusion','New mix'],['classic','Classic glass'],['flat','Flat · light & dark (fastest)']];
 const lookOf=n=>(THEMES.find(t=>t[0]===n)||THEMES[1])[4],look=()=>lookOf(U.theme);
 const swatch=t=>`radial-gradient(circle at 20% 20%,${t[3]},transparent 70%),radial-gradient(circle at 90% 90%,${t[5]},transparent 70%),${t[2]}`;
@@ -2104,11 +2103,13 @@ const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationF
 let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelRatio||1)*FXR);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-const U={qm:'full',fs:1,strip:true,theme:window.IS_PHONE?'classic-indigo':'fusion',finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+const U={qm:'full',qmUser:false,fs:1,strip:true,theme:'fusion',finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
   if(/^(auto|full|lite)$/.test(r.qm))U.qm=r.qm;
+  /* older saves have no flag: anything other than the default 'full' must have been picked by hand */
+  U.qmUser=typeof r.qmUser==='boolean'?r.qmUser:U.qm!=='full';
   if(r.vol>=0&&r.vol<=100)U.vol=+r.vol;
   if(Number.isInteger(r.fs)&&r.fs>=0&&r.fs<=4)U.fs=r.fs;
   if(r.mode==='exam'||r.mode==='practice')U.mode=r.mode;
@@ -2235,7 +2236,7 @@ var BGC=(()=>{const bg=$('.bg');if(!bg)return{sync(){}};const cv=document.create
   let tmo=0;
   function loop(now){raf=0;if(!on())return;last=now;draw(now);if(U.motion&&!RM.matches)tmo=setTimeout(()=>{tmo=0;raf=requestAnimationFrame(loop)},62)}
   function sync(){cancelAnimationFrame(raf);clearTimeout(tmo);raf=tmo=0;vis=null;if(!on())return;colours();last=0;raf=requestAnimationFrame(loop)}
-  document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>{if(on())draw(performance.now())});
+  document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>{if(!on())return;if(!L)colours();draw(performance.now())});
   return{sync}})();
 function toast(t){$$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 const toTop=()=>scrollTo({top:0,behavior:MO()?'smooth':'auto'});
@@ -2262,7 +2263,7 @@ function settings(){
     <div class="sw"><span>Text size</span>${stepper()}</div>
     <label class="sw">Animations<input type="checkbox" data-ui="motion" ${U.motion?'checked':''}></label>
     <label class="sw">Go to next question automatically<input type="checkbox" data-ui="auto" ${U.auto?'checked':''}></label>
-    <div class="sw"><span>Graphics<small style="display:block;opacity:.7;font-size:.85em">${U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device'}</small></span><div class="seg" role="group" aria-label="Graphics quality">${[['auto','Auto'],['full','Full'],['lite','Lite']].map(([v,l])=>`<button data-qm="${v}" aria-pressed="${U.qm===v}">${l}</button>`).join('')}</div></div>
+    <div class="sw"><span>Graphics<small style="display:block;opacity:.7;font-size:.85em">${gfxNote()}</small></span><div class="seg" role="group" aria-label="Graphics quality">${[['auto','Auto'],['full','Full'],['lite','Lite']].map(([v,l])=>`<button data-qm="${v}" aria-pressed="${gfxOn(v)}">${l}</button>`).join('')}</div></div>
     <label class="sw">Startup animation sound<input type="checkbox" data-ui="isound" ${U.isound?'checked':''}></label>
     <button class="btn" data-replay>Replay startup animation</button>
     <button class="btn" data-tour>Replay tutorial</button>
@@ -2275,11 +2276,11 @@ function settings(){
   w.querySelector('[data-install]').addEventListener('click',promptAppInstall);
   w.querySelector('[data-act="confirm-reset"]').addEventListener('click',resetAll);
   updateInstallUI();
-  w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device';SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
+  w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm,true);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote();SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',gfxOn(x.dataset.qm)));{const sm=w.querySelector('[data-qm]')?.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote()}w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
-function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
+function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');else if(window.IS_PHONE)applyQM();SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
 function themeMenu(open){
   const p=$('#pop');p.hidden=!open;$('#thm').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -3159,11 +3160,17 @@ function playIntro(replay){
 
 /* ---------- adaptive graphics quality ---------- */
 const TIERS=['lite','balanced','high'];
-function setTier(t){const d=document.documentElement;if(FLAT.includes(U.theme)&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
+/* phones: the classic glass themes (Aurora, Ocean, Midnight, Daylight) run in Balanced graphics unless the user picked a Graphics mode by hand */
+const GLASS=['aurora','ocean','midnight','daylight'];
+const forceBal=()=>!!window.IS_PHONE&&GLASS.includes(U.theme)&&!U.qmUser;
+function setTier(t){const d=document.documentElement;if(forceBal())t='balanced';else if(FLAT.includes(U.theme)&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
   const gp=window.csqGPU?csqGPU():0;
   return (m&&m<=2)||p<=2||gp===2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||gp===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
-function setQM(v){U.qm=v;saveUI();if(v==='full')setTier('high');else if(v==='lite')setTier('lite');else{const c=store.get('csq-tier');setTier(c&&TIERS.includes(c.tier)?c.tier:hintTier());tune(true)}}
+function applyQM(){const v=U.qm;if(v==='full')setTier('high');else if(v==='lite')setTier('lite');else{const c=store.get('csq-tier');setTier(c&&TIERS.includes(c.tier)?c.tier:hintTier());tune(true)}}
+const gfxOn=v=>U.qm===v&&!forceBal();
+const gfxNote=()=>forceBal()?'Balanced on phones for glass themes. Pick a mode to change it':U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device';
+function setQM(v,manual){U.qm=v;if(manual)U.qmUser=true;saveUI();applyQM()}
 /* measure real frame times for ~1.6 s (during the intro or the first screen) and move one step up or down */
 function probe(ms){return new Promise(done=>{const d=[];let prev=0,t0=0,bad=false;const vis=()=>{bad=true};document.addEventListener('visibilitychange',vis,{once:true});
   requestAnimationFrame(function f(t){if(!t0)t0=t;if(prev)d.push(t-prev);prev=t;if(t-t0<ms&&!bad)return requestAnimationFrame(f);
