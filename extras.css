@@ -25,7 +25,7 @@ html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,1
 .btn.btn-danger:hover{background:color-mix(in srgb,var(--bad,#fb7185) 16%,transparent)}
 
 /* First-visit tutorial: one spotlight element, one card; GPU-friendly transform/size transitions only */
-#tour-layer{position:fixed;inset:0;z-index:70;pointer-events:auto;font-size:calc(14px*var(--fs,1))}
+#tour-layer{position:fixed;inset:0;z-index:70;pointer-events:auto;touch-action:none;overscroll-behavior:contain;font-size:calc(14px*var(--fs,1))}
 #tour-spotlight{position:fixed;top:0;left:0;border-radius:.9em;box-shadow:0 0 0 9999px rgba(2,6,23,.78),0 0 0 2px #818cf8,0 0 24px rgba(99,102,241,.45);pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1),width .22s ease,height .22s ease;will-change:transform,width,height}
 #tour-card{position:fixed;top:0;left:0;width:min(21em,calc(100vw - 16px));box-sizing:border-box;border-radius:1em;padding:1em 1.15em;background:var(--solid,#171a42);color:var(--ink,#f3f4ff);border:1px solid rgba(129,140,248,.45);box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
 #tour-card h3{font-size:1.1em;margin:.15em 0 .35em}

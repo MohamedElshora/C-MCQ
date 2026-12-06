@@ -1308,7 +1308,8 @@ async function resetAll(){
 const TOUR_STEPS=[
   {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All topics, or the mixed AI practice tabs. Your best score shows on each card.'},
   {sel:['#app [data-act="start"]'],t:'Shuffle and practise',d:'Shuffle questions, filter to past final-exam questions only, then start. Keys: 1–4 answer, ← → move, F flag.'},
-  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'In Settings, pick Fusion, Aurora, Ocean, Midnight, Daylight, or the flat Classic Indigo Slate, Light, Dark and AMOLED Black. You can also use the palette button in the top bar.',w:'⚠️ Themes other than the flat ones (Classic Indigo Slate, Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
+  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'Pick Fusion, Aurora, Ocean, Midnight, Daylight, or the flat Classic Indigo Slate, Light, Dark and AMOLED Black.'},
+  {modal:1,sel:['.modal .themes .topt'],t:'Performance tip',d:'Glass themes like this one look great but cost more power.',w:'⚠️ Themes other than the flat ones (Classic Indigo Slate, Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
   {modal:1,sel:['.modal .fs'],up:1,t:'Text size',d:'Use A− and A+ to resize all text, including settings and code blocks. Code views also have their own size buttons.'},
   {modal:1,sel:['.modal .pwa'],t:'Install it like an app',d:'Tap Install App here to add it to your PC or phone home screen (or use the install icon in the Chrome/Edge address bar). On iPhone: Share, then Add to Home Screen. It then works offline.'},
 ];
@@ -1329,16 +1330,21 @@ function startTour(force){
   function place(){
     const s=steps[i];if(!s||!s.el)return;
     const r=s.el.getBoundingClientRect(),p=6,vw=innerWidth,vh=innerHeight;
-    const x=Math.max(2,r.left-p),y=Math.max(2,r.top-p),w=Math.min(vw-4,r.width+p*2),h=Math.min(vh-4,r.height+p*2);
-    sp.style.width=w+'px';sp.style.height=h+'px';sp.style.transform=`translate(${x}px,${y}px)`;
+    const x=Math.max(2,r.left-p),y=Math.max(2,r.top-p),w=Math.min(vw-4,r.width+p*2);
     const cw=card.offsetWidth,ch=card.offsetHeight,gap=20;
+    let h=Math.min(vh-4,r.height+p*2);
+    /* target taller than the space left beside the card: dock the card at the bottom and clip the spotlight to what stays visible above it */
+    const tall=r.height+p*2+gap+ch>vh-16;
+    if(tall)h=Math.max(48,Math.min(h,vh-ch-16-y));
+    sp.style.width=w+'px';sp.style.height=h+'px';sp.style.transform=`translate(${x}px,${y}px)`;
     let below=y+h+gap+ch<=vh-8,top=below?y+h+gap:y-gap-ch;
-    if(!below&&top<8){top=Math.max(8,vh-ch-8);below=true}
+    if(tall){top=Math.max(8,vh-ch-8);below=true}
+    else if(!below&&top<8){top=Math.max(8,vh-ch-8);below=true}
     const left=Math.min(Math.max(8,x+w/2-cw/2),vw-cw-8);
     card.style.transform=`translate(${left}px,${top}px)`;
     const ax=Math.min(Math.max(12,x+w/2-left-12),cw-36);
     arrow.style.left=ax+'px';arrow.style.top=below?'-1.35rem':'auto';arrow.style.bottom=below?'auto':'-1.35rem';arrow.style.transform=below?'none':'rotate(180deg)';
-    arrow.style.display=(top>y+h||top+ch<y)?'':'none';
+    arrow.style.display=(!tall&&(top>y+h||top+ch<y))?'':'none';
   }
   function show(n){
     const ok=idx();if(!ok.length)return end(true);
@@ -1351,20 +1357,41 @@ function startTour(force){
     else if(!s.modal&&document.querySelector('.modal')&&closeOv)closeOv();
     if(s.modal){s.el=resolve(s);if(!s.el)return go(1)}
     card.querySelector('#tour-w').hidden=!s.w;card.querySelector('#tour-w').textContent=s.w||'';
-    s.el.scrollIntoView({block:'center',behavior:'auto'});
+    const tok=++showTok;
+    /* scroll the target into view and outline it. 'instant' ignores the page's CSS scroll-behavior:smooth, which otherwise animates the scroll after we have already measured */
+    const align=()=>{if(tok!==showTok||!s.el||!s.el.isConnected)return;s.el.scrollIntoView({block:s.el.getBoundingClientRect().height+card.offsetHeight+60>innerHeight?'start':'center',behavior:'instant'});place()};
     if(first){sp.style.transition=card.style.transition='none'}
-    requestAnimationFrame(()=>{place();if(first){first=false;requestAnimationFrame(()=>{sp.style.transition=card.style.transition=''})}nx.focus({preventScroll:true})});
+    requestAnimationFrame(()=>{align();if(first){first=false;requestAnimationFrame(()=>{sp.style.transition=card.style.transition=''})}nx.focus({preventScroll:true});settle(tok,align)});
+  }
+  /* The Settings modal zooms in (overshooting) for ~0.4s, so its rects are wrong when first measured. Re-align once its animations finish, then keep re-measuring every frame until the target has stopped moving (also covers fonts/layout shifting). */
+  let showTok=0,raf=0;
+  function settle(tok,align){
+    cancelAnimationFrame(raf);
+    const m=document.querySelector('.modal');
+    if(m){const an=[m,m.parentElement].filter(Boolean).flatMap(e=>e.getAnimations?e.getAnimations():[]);if(an.length)Promise.allSettled(an.map(a=>a.finished)).then(()=>{if(tok===showTok&&L.isConnected)align()})}
+    const t0=performance.now();let last='',still=0;
+    const tick=()=>{
+      if(tok!==showTok||!L.isConnected)return;
+      const s=steps[i],r=s&&s.el&&s.el.isConnected?s.el.getBoundingClientRect():null;
+      const key=r?[r.left,r.top,r.width,r.height].map(v=>v.toFixed(1)).join():'';
+      if(key!==last){last=key;still=0;place()}else still++;
+      if(still<10&&performance.now()-t0<1500)raf=requestAnimationFrame(tick);else if(r)align();
+    };
+    raf=requestAnimationFrame(tick);
   }
   const go=d=>{const ok=idx(),p=ok.indexOf(i)+d;if(p>=ok.length)end(true);else if(p>=0)show(ok[p])};
-  function end(){markTour();if(document.querySelector('.modal')&&closeOv)closeOv();document.removeEventListener('keydown',onKey,true);removeEventListener('resize',place);removeEventListener('scroll',place,true);L.remove();TOUR=null;if(prev&&prev.isConnected)try{prev.focus({preventScroll:true})}catch(e){}}
+  function end(){markTour();if(document.querySelector('.modal')&&closeOv)closeOv();document.removeEventListener('keydown',onKey,true);removeEventListener('resize',place);removeEventListener('scroll',place,true);cancelAnimationFrame(raf);showTok++;L.remove();TOUR=null;if(prev&&prev.isConnected)try{prev.focus({preventScroll:true})}catch(e){}}
   function onKey(e){
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}
     else if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();go(1)}
     else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();go(-1)}
     else if(e.key==='Tab'){const f=[...card.querySelectorAll('button:not([hidden])')];if(!f.length)return;const a=f.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();f[(a+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
-    else if(!(e.key==='Enter'||e.key===' ')){e.stopPropagation()}
+    else if(!(e.key==='Enter'||e.key===' ')){if(/^(PageUp|PageDown|Home|End|ArrowUp|ArrowDown)$/.test(e.key))e.preventDefault();e.stopPropagation()}
   }
   L.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='tour-skip')end();else if(a==='tour-next')go(1);else if(a==='tour-back')go(-1)});
+  /* the page and Settings must not scroll behind the tutorial, or the outline drifts away from its target */
+  const noScroll=e=>{e.preventDefault()};
+  L.addEventListener('wheel',noScroll,{passive:false});L.addEventListener('touchmove',noScroll,{passive:false});
   document.addEventListener('keydown',onKey,true);addEventListener('resize',place);addEventListener('scroll',place,true);
   TOUR={end};
   const ok=idx();if(!ok.length){end();return}show(ok[0]);
