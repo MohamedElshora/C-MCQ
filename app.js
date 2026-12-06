@@ -139,7 +139,7 @@ const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationF
 let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelRatio||1)*FXR);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-const U={qm:'full',fs:1,strip:true,theme:'classic-indigo',finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+const U={qm:'full',fs:1,strip:true,theme:window.IS_PHONE?'classic-indigo':'fusion',finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
@@ -783,7 +783,7 @@ const ACT={
   drec:async()=>{if(await withData(0))drill(Q.filter(isRec),'recur','Recurring')},
   zoom:(v,b)=>openCode(b.parentElement.querySelector('code').textContent),
   cfs:v=>{U.cfs=Math.max(0,Math.min(CS.length-1,U.cfs+ +v));saveUI();SFX.tap();cvSync()},
-  cwrap:(v,b)=>{U.cwrap=!U.cwrap;saveUI();SFX.tap();const e=$('.cv');if(e)e.classList.toggle('wl',U.cwrap);b.setAttribute('aria-pressed',U.cwrap)},
+  cwrap:(v,b)=>{U.cwrap=!U.cwrap;saveUI();SFX.tap();const e=$('.cvb');if(e)e.classList.toggle('wl',U.cwrap);b.setAttribute('aria-pressed',U.cwrap)},
   keys:()=>{SFX.tap();keysSheet()},
   review:()=>{S.filter=S.qs.some((q,k)=>S.ans[k]!==null&&S.ans[k]!==q.a)?'wrong':'unanswered';SFX.tap();$$('[data-act=filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.filter));$('#review').innerHTML=reviewList();rvWatch();$$('#review details').forEach((d,j)=>{d.open=j<3});$('#review').scrollIntoView({behavior:MO()?'smooth':'auto',block:'start'});toast('Showing your mistakes')}
 };
@@ -981,9 +981,9 @@ function weakSec(m){
   const w=weakList(m).slice(0,3);
   return `<section class="glass panel"><div class="rh"><h3>Weakest lectures</h3><button class="btn p sm" data-act="dweak" ${w.length?'':'disabled'}>Drill my weakest lecture</button></div>${w.length?`<ol class="wk">${w.map((x,j)=>`<li style="--c:var(${x.ac>=75?'--ok':x.ac>=50?'--warn':'--bad'})"><span class="wn">${j+1}</span><span class="wl" dir="auto"><b>${esc(LB(x.k))}</b><small>${x.k>=12?'AI practice':esc(TOPICS[x.k])}</small></span><span class="wp"><b>${x.ac}%</b>${x.a} attempts</span><button class="btn sm" data-act="dlec" data-v="${x.k}">Drill</button></li>`).join('')}</ol>`:'<p class="empty">Finish a quiz to see which lectures need work.</p>'}</section>`;
 }
-const cvSync=()=>{const e=$('.cv');if(!e)return;e.style.setProperty('--cvs',CS[U.cfs]+'px');const f=$('#cfv');if(f)f.textContent=CS[U.cfs]+'px';$$('[data-act=cfs]').forEach(b=>b.disabled=(+b.dataset.v<0&&U.cfs<=0)||(+b.dataset.v>0&&U.cfs>=CS.length-1))};
+const cvSync=()=>{const e=$('.cvb');if(!e)return;e.style.setProperty('--cvs',CS[U.cfs]+'px');const f=$('#cfv');if(f)f.textContent=CS[U.cfs]+'px';$$('[data-act=cfs]').forEach(b=>b.disabled=(+b.dataset.v<0&&U.cfs<=0)||(+b.dataset.v>0&&U.cfs>=CS.length-1))};
 function openCode(c){
-  overlay(`<div class="glass modal cvm" role="dialog" aria-modal="true" aria-label="Code focus view"><div class="cvh"><h2>Code</h2><div class="fs" role="group" aria-label="Code size"><button class="ib" data-act="cfs" data-v="-1" aria-label="Smaller code">A−</button><span class="fsv" id="cfv"></span><button class="ib" data-act="cfs" data-v="1" aria-label="Larger code">A+</button></div><button class="ib" data-act="cwrap" aria-pressed="${U.cwrap}" aria-label="Wrap lines" title="Wrap lines">${icon('wrap')}</button><button class="ib" data-act="copy" data-src=".cv" aria-label="Copy code" title="Copy code">${icon('copy')}</button><button class="ib" data-close aria-label="Close code view" data-focus>${icon('x')}</button></div><div class="cvb cv${U.cwrap?' wl':''}"><pre class="code"><code>${hl(c).split('\n').map(l=>'<span class="cl"></span>'+l).join('\n')}</code></pre></div></div>`);
+  overlay(`<div class="glass modal cvm" role="dialog" aria-modal="true" aria-label="Code focus view"><div class="cvh"><h2>Code</h2><div class="fs" role="group" aria-label="Code size"><button class="ib" data-act="cfs" data-v="-1" aria-label="Smaller code">A−</button><span class="fsv" id="cfv"></span><button class="ib" data-act="cfs" data-v="1" aria-label="Larger code">A+</button></div><button class="ib" data-act="cwrap" aria-pressed="${U.cwrap}" aria-label="Wrap lines" title="Wrap lines">${icon('wrap')}</button><button class="ib" data-act="copy" data-src=".cvb" aria-label="Copy code" title="Copy code">${icon('copy')}</button><button class="ib" data-close aria-label="Close code view" data-focus>${icon('x')}</button></div><div class="cvb cv${U.cwrap?' wl':''}"><pre class="code"><code>${hl(c).split('\n').map(l=>'<span class="cl"></span>'+l).join('\n')}</code></pre></div></div>`);
   SFX.tap();cvSync();
 }
 document.addEventListener('click',e=>{
@@ -1305,7 +1305,9 @@ async function resetAll(){
 const TOUR_STEPS=[
   {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All topics, or the mixed AI practice tabs. Your best score shows on each card.'},
   {sel:['#app [data-act="start"]'],t:'Shuffle and practise',d:'Shuffle questions, filter to past final-exam questions only, then start. Keys: 1–4 answer, ← → move, F flag.'},
-  {sel:['#set'],t:'Settings, themes and install',d:'Switch themes, resize text (code blocks too), install the app on PC or phone, or reset your progress.'},
+  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'In Settings, pick Fusion, Aurora, Ocean, Midnight, Daylight or Classic Indigo Slate. You can also use the palette button in the top bar.',w:'⚠️ Themes other than Classic Indigo Slate use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
+  {modal:1,sel:['.modal .fs'],up:1,t:'Text size',d:'Use A− and A+ to resize all text, including settings and code blocks. Code views also have their own size buttons.'},
+  {modal:1,sel:['.modal .pwa'],t:'Install it like an app',d:'Tap Install App here to add it to your PC or phone home screen (or use the install icon in the Chrome/Edge address bar). On iPhone: Share, then Add to Home Screen. It then works offline.'},
 ];
 let TOUR=null;
 const seenTour=()=>{try{return localStorage.getItem('csq-onboarded')==='1'}catch(e){return false}};
@@ -1313,13 +1315,14 @@ const markTour=()=>{try{localStorage.setItem('csq-onboarded','1')}catch(e){}};
 function startTour(force){
   if(TOUR||document.getElementById('tour-layer'))return;
   if(!force&&(seenTour()||S.view!=='home'||closeOv))return;
-  const steps=TOUR_STEPS.map(s=>({...s,el:s.sel.map(q=>[...document.querySelectorAll(q)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.closest('#dock')})).find(Boolean)}));
+  const resolve=s=>{let e=s.sel.map(q=>[...document.querySelectorAll(q)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.closest('#dock')})).find(Boolean);return e&&s.up?e.parentElement:e};
+  const steps=TOUR_STEPS.map(s=>({...s,el:s.modal?null:resolve(s)}));
   const L=document.createElement('div');L.id='tour-layer';
-  L.innerHTML=`<div id="tour-spotlight"></div><div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-d"><svg id="tour-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 15h6v6h6v-6h6z" fill="currentColor"/></svg><div class="tc-n" id="tour-n"></div><h3 id="tour-t"></h3><p id="tour-d"></p><div class="tc-a"><button type="button" class="btn sm" data-act="tour-skip">Skip tutorial</button><span class="sp"></span><button type="button" class="btn sm" data-act="tour-back">Back</button><button type="button" class="btn p sm" data-act="tour-next"></button></div></div>`;
+  L.innerHTML=`<div id="tour-spotlight"></div><div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-d"><svg id="tour-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 15h6v6h6v-6h6z" fill="currentColor"/></svg><div class="tc-n" id="tour-n"></div><h3 id="tour-t"></h3><p id="tour-d"></p><p id="tour-w" class="tc-warn" hidden></p><div class="tc-a"><button type="button" class="btn sm" data-act="tour-skip">Skip tutorial</button><span class="sp"></span><button type="button" class="btn sm" data-act="tour-back">Back</button><button type="button" class="btn p sm" data-act="tour-next"></button></div></div>`;
   document.body.append(L);
   const sp=L.querySelector('#tour-spotlight'),card=L.querySelector('#tour-card'),arrow=L.querySelector('#tour-arrow');
   const prev=document.activeElement;let i=-1,first=true;
-  const idx=()=>steps.map((s,k)=>s.el&&s.el.isConnected?k:-1).filter(k=>k>=0);
+  const idx=()=>steps.map((s,k)=>s.modal||(s.el&&s.el.isConnected)?k:-1).filter(k=>k>=0);
   function place(){
     const s=steps[i];if(!s||!s.el)return;
     const r=s.el.getBoundingClientRect(),p=6,vw=innerWidth,vh=innerHeight;
@@ -1341,20 +1344,24 @@ function startTour(force){
     card.querySelector('#tour-t').textContent=s.t;card.querySelector('#tour-d').textContent=s.d;
     card.querySelector('[data-act="tour-back"]').hidden=pos===0;
     const nx=card.querySelector('[data-act="tour-next"]');nx.textContent=pos===ok.length-1?'Got it':'Next';
+    if(s.modal&&!document.querySelector('.modal'))settings();
+    else if(!s.modal&&document.querySelector('.modal')&&closeOv)closeOv();
+    if(s.modal){s.el=resolve(s);if(!s.el)return go(1)}
+    card.querySelector('#tour-w').hidden=!s.w;card.querySelector('#tour-w').textContent=s.w||'';
     s.el.scrollIntoView({block:'center',behavior:'auto'});
     if(first){sp.style.transition=card.style.transition='none'}
     requestAnimationFrame(()=>{place();if(first){first=false;requestAnimationFrame(()=>{sp.style.transition=card.style.transition=''})}nx.focus({preventScroll:true})});
   }
   const go=d=>{const ok=idx(),p=ok.indexOf(i)+d;if(p>=ok.length)end(true);else if(p>=0)show(ok[p])};
-  function end(){markTour();document.removeEventListener('keydown',onKey,true);removeEventListener('resize',place);removeEventListener('scroll',place,true);L.remove();TOUR=null;if(prev&&prev.isConnected)try{prev.focus({preventScroll:true})}catch(e){}}
+  function end(){markTour();if(document.querySelector('.modal')&&closeOv)closeOv();document.removeEventListener('keydown',onKey,true);removeEventListener('resize',place);removeEventListener('scroll',place,true);L.remove();TOUR=null;if(prev&&prev.isConnected)try{prev.focus({preventScroll:true})}catch(e){}}
   function onKey(e){
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}
     else if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();go(1)}
     else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();go(-1)}
     else if(e.key==='Tab'){const f=[...card.querySelectorAll('button:not([hidden])')];if(!f.length)return;const a=f.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();f[(a+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
     else if(!(e.key==='Enter'||e.key===' ')){e.stopPropagation()}
   }
-  L.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){end();return}const a=b.dataset.act;if(a==='tour-skip')end();else if(a==='tour-next')go(1);else if(a==='tour-back')go(-1)});
+  L.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a==='tour-skip')end();else if(a==='tour-next')go(1);else if(a==='tour-back')go(-1)});
   document.addEventListener('keydown',onKey,true);addEventListener('resize',place);addEventListener('scroll',place,true);
   TOUR={end};
   const ok=idx();if(!ok.length){end();return}show(ok[0]);

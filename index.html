@@ -23,7 +23,7 @@ if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||r.theme==='cla
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
-var th=r.theme;if(/^(aurora|ocean|midnight|daylight|classic-indigo)$/.test(th))d.dataset.theme=th;
+var th=r.theme||(window.IS_PHONE?'':'fusion');if(/^(aurora|ocean|midnight|daylight|classic-indigo)$/.test(th))d.dataset.theme=th;
 else if(th==='fusion'&&!window.IS_PHONE){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
@@ -67,10 +67,10 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
 <link id="cssfx" rel="stylesheet" href="fusion.css?v=5" media="not all">
-<link id="extras" rel="stylesheet" href="extras.css?v=1">
+<link id="extras" rel="stylesheet" href="extras.css?v=5">
 <link id="appcss" rel="stylesheet" href="app.css?v=11" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
 <noscript><link rel="stylesheet" href="app.css?v=11"></noscript>
-<script src="app.js?v=10" defer></script>
+<script src="app.js?v=14" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -86,7 +86,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"><div class="home" aria-busy="true" aria-label="Loading"><div class="topics"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261206-b</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261206-d</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>

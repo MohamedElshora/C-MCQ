@@ -36,3 +36,15 @@ html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,1
 #tour-card .btn{min-height:2.4em;padding:.4em .9em;font-size:.95em}
 #tour-arrow{position:absolute;width:1.5rem;height:1.5rem;color:#818cf8;pointer-events:none}
 html.still #tour-spotlight,html.still #tour-card{transition:none}
+
+/* Fusion toggles: the knob used a translucent glass colour and vanished into the accent track */
+html[data-look=fusion] .sw input{background:color-mix(in srgb,var(--ink,#fff) 16%,transparent);border-color:color-mix(in srgb,var(--ink,#fff) 28%,transparent)}
+html[data-look=fusion] .sw input::after{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+html[data-look=fusion] .sw input:checked{background:var(--accent);border-color:var(--accent)}
+
+/* tutorial: yellow performance disclaimer */
+#tour-card .tc-warn{margin-top:.7em;padding:.6em .75em;border-radius:.7em;font-size:.85em;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.16);border:1px solid rgba(251,191,36,.45)}
+html[data-theme=daylight] #tour-card .tc-warn{color:#7a4a00}
+/* tutorial buttons: no Fusion "magnetic" translate (it displaced the button and its focus ring) */
+#tour-card .btn,#tour-card .btn.p{translate:none!important;--tx:0px;--ty:0px}
+#tour-card .btn:focus-visible{outline:none!important;animation:none!important;box-shadow:0 0 0 2px #818cf8}
