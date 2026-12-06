@@ -92,6 +92,7 @@ def main():
         (out_topics / name).write_text(text, encoding="utf-8")
         topics.append({"id": tid, "title": titles[tid], "file": f"data/topics/{name}",
                        "count": len(by_topic[tid]),
+                       "finals": sum(1 for r in by_topic[tid] if any(tags[i].startswith("Final") for i in r[5])),
                        "v": hashlib.sha256(text.encode()).hexdigest()[:8]})
 
     manifest = {

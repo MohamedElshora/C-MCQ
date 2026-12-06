@@ -1,0 +1,38 @@
+/* Shared by both looks: text-size fixes, theme perf warning, tutorial, danger zone, theme-switch freeze.
+   Never touches @keyframes, so the startup animation is unaffected. */
+
+/* Text size (Settings bug): modals live outside .wrap, so they never received its zoom. Scale them too. */
+.ov .modal,.dock{zoom:var(--fs,1)}
+.ov .modal{max-height:calc((100vh - 32px)/var(--fs,1));max-height:calc((100dvh - 32px)/var(--fs,1))}
+.modal button,.modal select,.modal input,.modal label{font-size:inherit}
+/* Text size (code bug): Fusion has no zoom rule of its own, so code and the page ignored the setting there */
+.wrap:not(.seg){zoom:var(--fs,1)}
+
+/* Theme switch: freeze transitions for two frames only (set in setTheme, never on first load) */
+html.theme-switching *,html.theme-switching *::before,html.theme-switching *::after{transition:none!important}
+
+/* Performance warning: pure CSS, driven by html[data-theme] */
+.theme-perf-warn{display:none;align-items:flex-start;gap:.5rem;margin-top:.75rem;padding:.65rem .85rem;border-radius:.75rem;font-size:.75rem;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35)}
+:root:not([data-theme="classic-indigo"]) .theme-perf-warn{display:flex}
+html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,158,11,.16)}
+
+/* Install + danger zone */
+.pwa{display:grid;gap:8px}
+.tip-ios{font-size:.8rem;opacity:.8}
+.danger{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line,rgba(255,255,255,.15))}
+.danger h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--bad,#fb7185)}
+.btn.btn-danger{background:transparent;color:var(--bad,#fb7185);border:1px solid var(--bad,#fb7185)}
+.btn.btn-danger:hover{background:color-mix(in srgb,var(--bad,#fb7185) 16%,transparent)}
+
+/* First-visit tutorial: one spotlight element, one card; GPU-friendly transform/size transitions only */
+#tour-layer{position:fixed;inset:0;z-index:70;pointer-events:auto;font-size:calc(14px*var(--fs,1))}
+#tour-spotlight{position:fixed;top:0;left:0;border-radius:.9em;box-shadow:0 0 0 9999px rgba(2,6,23,.78),0 0 0 2px #818cf8,0 0 24px rgba(99,102,241,.45);pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1),width .22s ease,height .22s ease;will-change:transform,width,height}
+#tour-card{position:fixed;top:0;left:0;width:min(21em,calc(100vw - 16px));box-sizing:border-box;border-radius:1em;padding:1em 1.15em;background:var(--solid,#171a42);color:var(--ink,#f3f4ff);border:1px solid rgba(129,140,248,.45);box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
+#tour-card h3{font-size:1.1em;margin:.15em 0 .35em}
+#tour-card p{font-size:.95em;line-height:1.5;color:var(--mut,#aeb3d9)}
+#tour-card .tc-n{font-size:.8em;font-weight:700;color:#818cf8}
+#tour-card .tc-a{display:flex;align-items:center;gap:.5em;margin-top:.9em}
+#tour-card .tc-a .sp{flex:1}
+#tour-card .btn{min-height:2.4em;padding:.4em .9em;font-size:.95em}
+#tour-arrow{position:absolute;width:1.5rem;height:1.5rem;color:#818cf8;pointer-events:none}
+html.still #tour-spotlight,html.still #tour-card{transition:none}

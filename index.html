@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="aurora" data-look="classic">
+<html lang="en" data-theme="classic-indigo" data-look="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0c0e2b">
-<script>/* drop any service worker / cache left by an older deploy on this origin, then reload once */
-try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().catch(function(){return[]}).then(function(rs){if(!rs.length)return;Promise.all(rs.map(function(r){return r.unregister()})).then(function(){return window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0}).then(function(){try{if(!sessionStorage.getItem('sw-cleared')){sessionStorage.setItem('sw-cleared','1');location.reload()}}catch(e){}})})}}catch(e){}</script>
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="C# Quiz">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>C# MCQ Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +18,8 @@ try{if('serviceWorker'in navigator){navigator.serviceWorker.getRegistrations().c
 /* the Fusion theme is not offered on phones: it relies on heavy blur and moving blobs */
 window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
-if(r.qm==='full')T='high';else if(r.qm==='lite')T='lite';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
+var fz=[.9,1,1.12,1.25,1.4][r.fs];if(fz)d.style.setProperty('--fs',fz);
+if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||r.theme==='classic-indigo')T='high';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
@@ -60,10 +66,11 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .credit b{color:var(--ink);font-weight:700}
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
-<link id="cssfx" rel="stylesheet" href="fusion.css?v=4" media="not all">
-<link id="appcss" rel="stylesheet" href="app.css?v=10" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
-<noscript><link rel="stylesheet" href="app.css?v=10"></noscript>
-<script src="app.js?v=9" defer></script>
+<link id="cssfx" rel="stylesheet" href="fusion.css?v=5" media="not all">
+<link id="extras" rel="stylesheet" href="extras.css?v=1">
+<link id="appcss" rel="stylesheet" href="app.css?v=11" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
+<noscript><link rel="stylesheet" href="app.css?v=11"></noscript>
+<script src="app.js?v=10" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -79,7 +86,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"><div class="home" aria-busy="true" aria-label="Loading"><div class="topics"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261206-a</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261206-b</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>

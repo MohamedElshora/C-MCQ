@@ -59,9 +59,12 @@ const ST=new Set((()=>{const v=store.get(SK);return Array.isArray(v)?v.filter(x=
 const isStar=q=>ST.has(qid(q)),saveStars=()=>store.set(SK,[...ST]),starQs=()=>Q.filter(isStar);
 function track(q,ok){const w=obj(WK),id=qid(q);if(!ok)w[id]=0;else if(id in w){if(++w[id]>=2)delete w[id]}else return;store.set(WK,w)}
 const wrongQs=()=>{const w=obj(WK);return Q.filter(q=>qid(q) in w)};
-const pool=k=>Q.filter(q=>!k||q.t===k);
+const isFinal=q=>(q.s||[]).some(x=>/^Final/i.test(x));
+const pool=k=>Q.filter(q=>(!k||q.t===k)&&(!U.finalOnly||isFinal(q)));
 const total=()=>M?M.totalQuestions:0;
 const countOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{count:0}).count:M.totalQuestions;
+const finOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{finals:0}).finals|0:M.topics.reduce((a,t)=>a+(t.finals|0),0);
+const cntF=k=>U.finalOnly?finOf(k):countOf(k);
 const LB=t=>t>=12?TOPICS[t]:'Lec '+t;
 const ICON={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
@@ -136,7 +139,7 @@ const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationF
 let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelRatio||1)*FXR);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-const U={qm:'auto',fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+const U={qm:'full',fs:1,strip:true,theme:'classic-indigo',finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
@@ -145,7 +148,7 @@ const U={qm:'auto',fs:1,strip:true,theme:'aurora',sound:true,vol:60,motion:!matc
   if(Number.isInteger(r.fs)&&r.fs>=0&&r.fs<=4)U.fs=r.fs;
   if(r.mode==='exam'||r.mode==='practice')U.mode=r.mode;
   if([0,10,20,40].includes(r.len))U.len=r.len;
-  if(Number.isInteger(r.cfs)&&r.cfs>=0&&r.cfs<=5)U.cfs=r.cfs;if(typeof r.cwrap==='boolean')U.cwrap=r.cwrap;
+  if(Number.isInteger(r.cfs)&&r.cfs>=0&&r.cfs<=5)U.cfs=r.cfs;if(typeof r.cwrap==='boolean')U.cwrap=r.cwrap;if(typeof r.finalOnly==='boolean')U.finalOnly=r.finalOnly;
 })();
 const saveUI=()=>store.set('csq-ui',U);
 function applyUI(){
@@ -288,7 +291,7 @@ const ask=(title,text,yes)=>new Promise(res=>overlay(`<div class="glass modal" r
 function settings(){
   const w=overlay(`<div class="glass modal sheet" role="dialog" aria-modal="true" aria-labelledby="st">
     <div class="head"><h2 id="st">Settings</h2><button class="ib" data-close aria-label="Close settings">${icon('x')}</button></div>
-    <div class="field"><span>Theme</span><div class="themes">${themeList()}</div></div>
+    <div class="field"><span>Theme</span><div class="themes">${themeList()}</div><p class="theme-perf-warn" role="note">⚠️ This theme uses heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.</p></div>
     <label class="sw">Sound effects<input type="checkbox" data-ui="sound" ${U.sound?'checked':''} data-focus></label>
     <label class="field"><span>Volume</span><input type="range" min="0" max="100" value="${U.vol}" data-vol></label>
     <div class="sw"><span>Text size</span>${stepper()}</div>
@@ -297,14 +300,21 @@ function settings(){
     <div class="sw"><span>Graphics<small style="display:block;opacity:.7;font-size:.85em">${U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device'}</small></span><div class="seg" role="group" aria-label="Graphics quality">${[['auto','Auto'],['full','Full'],['lite','Lite']].map(([v,l])=>`<button data-qm="${v}" aria-pressed="${U.qm===v}">${l}</button>`).join('')}</div></div>
     <label class="sw">Startup animation sound<input type="checkbox" data-ui="isound" ${U.isound?'checked':''}></label>
     <button class="btn" data-replay>Replay startup animation</button>
+    <button class="btn" data-tour>Replay tutorial</button>
+    <div class="field pwa"><span>Install</span><button class="btn p" type="button" id="install-btn" data-install hidden>📲 Install App</button><p class="tip-ios" id="ios-install-tip" hidden>On iPhone / iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p><p class="tip-ios" id="installed-badge" hidden>✓ Installed. You are using the app.</p></div>
+    <div class="danger"><h3>Danger zone</h3><button class="btn btn-danger" type="button" data-act="confirm-reset">Reset All Progress…</button></div>
     <p class="by">Made by <b>MohamedElshora</b> · v3</p>
   </div>`);
   w.querySelector('[data-replay]').addEventListener('click',()=>{closeOv();playIntro(true)});
+  w.querySelector('[data-tour]').addEventListener('click',()=>{closeOv();setTimeout(()=>startTour(true),250)});
+  w.querySelector('[data-install]').addEventListener('click',promptAppInstall);
+  w.querySelector('[data-act="confirm-reset"]').addEventListener('click',resetAll);
+  updateInstallUI();
   w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=U.qm==='auto'?'Auto picked: '+({high:'Full',balanced:'Balanced',lite:'Lite'})[tier()]:'Auto adapts to this device';SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
-function setTheme(n){U.theme=n;saveUI();applyUI();SFX.pick()}
+function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(n==='classic-indigo'&&U.qm!=='lite')setTier('high');SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
 function themeMenu(open){
   const p=$('#pop');p.hidden=!open;$('#thm').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -413,7 +423,7 @@ function begin(list,kind,lbl,at){
 }
 async function startNew(){
   const k=S.topic;if(!await withData(k)||S.topic!==k)return;
-  let l=pool(S.topic);if(!l.length)return;if(S.shuffle)l=shuf(l);if(U.len)l=l.slice(0,U.len);
+  let l=pool(S.topic);if(!l.length){toast(U.finalOnly?'No past-final questions in this topic. Turn off the filter or pick another topic.':'No questions here yet.');return}if(S.shuffle)l=shuf(l);if(U.len)l=l.slice(0,U.len);
   S.mode=U.mode;begin(l);
 }
 async function finish(){
@@ -436,7 +446,7 @@ function home(){
 
 /* ---------- home ---------- */
 const exam2=()=>U.mode==='exam';
-const count=()=>{const p=countOf(S.topic);return U.len?Math.min(U.len,p):p};
+const count=()=>{const p=cntF(S.topic);return U.len?Math.min(U.len,p):p};
 function cfgLines(){
   const s=v=>`<span class="t-s">"${esc(v)}"</span>`,k=v=>`<span class="t-k">${v}</span>`;
   return [`${k('var')} quiz = ${k('new')} Quiz`,'{',`    Topic     = ${s(NAME(S.topic))},`,`    Questions = <span class="t-n">${count()}</span>,`,`    Mode      = Mode.${exam2()?'Exam':'Practice'},`,`    Shuffle   = ${k(S.shuffle)}`,'};','quiz.Start();<span class="caret"></span>'];
@@ -459,13 +469,14 @@ function classicHome(){
   <div class="home">
     <div class="topics" role="group" aria-label="Topics">${TIDS.map(k=>`<button class="card ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}">
       <span class="glyph" aria-hidden="true">${GLYPH[k]}</span><strong>${NAME(k)}</strong><span class="d" dir="auto">${DESC(k)}</span>
-      <span class="f"><span>${countOf(k)} questions</span>${b[k]!=null?`<span>Best <b>${+b[k]}%</b></span>`:''}</span>${b[k]!=null?`<i class="meter" style="width:${+b[k]}%"></i>`:''}</button>`).join('')}</div>
+      <span class="f"><span>${cntF(k)} questions</span>${b[k]!=null?`<span>Best <b>${+b[k]}%</b></span>`:''}</span>${b[k]!=null?`<i class="meter" style="width:${+b[k]}%"></i>`:''}</button>`).join('')}</div>
     <section class="glass launch" id="launch" aria-label="Quiz setup">
       <h2>Your quiz</h2>
       <pre class="code cfg" aria-hidden="true"><code>${cfgLines().map(l=>`<span class="ln">${l}</span>`).join('')}</code></pre>
       <div class="field"><span>Mode</span>${seg('mode',[['practice','Practice'],['exam','Exam']],U.mode,'Mode')}<span id="note" style="margin:6px 0 0">${modeNote()}</span></div>
       <div class="field"><span>Number of questions</span>${seg('len',[[10,'10'],[20,'20'],[40,'40'],[0,'All']],U.len,'Number of questions')}</div>
       <label class="sw"><span lang="ar" dir="rtl">خلط ترتيب الأسئلة والإجابات</span><input type="checkbox" data-set="shuffle" ${S.shuffle?'checked':''}></label>
+      <label class="sw"><span>Past final-exam questions only</span><input type="checkbox" data-set="finalOnly" ${U.finalOnly?'checked':''}></label>
       <button class="btn p big" data-act="start">Start quiz</button>
     </section>
   </div>
@@ -505,6 +516,7 @@ function homeView(){
       <div class="field"><span>Mode</span>${seg('mode',[['practice','Practice'],['exam','Exam']],U.mode,'Mode')}<span id="note" style="margin:6px 0 0">${modeNote()}</span></div>
       <div class="field"><span>Number of questions</span>${seg('len',[[10,'10'],[20,'20'],[40,'40'],[0,'All']],U.len,'Number of questions')}</div>
       <label class="sw"><span lang="ar" dir="rtl">خلط ترتيب الأسئلة والإجابات</span><input type="checkbox" data-set="shuffle" ${S.shuffle?'checked':''}></label>
+      <label class="sw"><span>Past final-exam questions only</span><input type="checkbox" data-set="finalOnly" ${U.finalOnly?'checked':''}></label>
       <button class="btn p big" data-act="start">Start quiz</button>
   </section></div>
   </div>`;
@@ -515,7 +527,7 @@ function ixRows(b){
   const T=lecStats(),H=mastery().h;
   const row=k=>{const o=T[k],pc=o.n?Math.min(100,Math.round(o.s/o.n*100)):0,ac=o.a?Math.round(o.c/o.a*100):null,l=LB(k),h=H.find(x=>x.lbl===l||x.lbl===l+' drill'),
     last=h?new Date(h.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'}):null,dn=o.n&&o.s>=o.n;
-    return `<li class="lr${S.topic===k?' sel':''}${dn?' done':''}"><button class="card lx ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}"><span class="lnum">${k>=12?'AI':String(k).padStart(2,'0')}</span><span class="lbody"><strong dir="auto">${esc(TOPICS[k])}</strong><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="lm"><em class="fig">${o.s} / ${o.n}</em><span>${ac==null?'–':ac+'% accuracy'}</span><span>${last?'Last '+last:'Not attempted'}</span>${dn?'<span class="seal">✓ all seen</span>':''}<span class="lq">${countOf(k)} questions${b[k]!=null?' · Best '+(+b[k])+'%':''}</span></span></span><span class="lside" aria-hidden="true"><b class="pcn">${pc}<small>%</small></b></span></button>${o.n?`<button class="pr" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(l)}">Practise<span aria-hidden="true"> →</span></button>`:''}</li>`};
+    return `<li class="lr${S.topic===k?' sel':''}${dn?' done':''}"><button class="card lx ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}"><span class="lnum">${k>=12?'AI':String(k).padStart(2,'0')}</span><span class="lbody"><strong dir="auto">${esc(TOPICS[k])}</strong><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="lm"><em class="fig">${o.s} / ${o.n}</em><span>${ac==null?'–':ac+'% accuracy'}</span><span>${last?'Last '+last:'Not attempted'}</span>${dn?'<span class="seal">✓ all seen</span>':''}<span class="lq">${cntF(k)} questions${b[k]!=null?' · Best '+(+b[k])+'%':''}</span></span></span><span class="lside" aria-hidden="true"><b class="pcn">${pc}<small>%</small></b></span></button>${o.n?`<button class="pr" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(l)}">Practise<span aria-hidden="true"> →</span></button>`:''}</li>`};
   const L=TIDS.filter(k=>k&&k<12),A=TIDS.filter(k=>k>=12),g=(t,n)=>`<li class="grp"><h3>${t}</h3><span>${n}</span></li>`;
   return g('Lectures',L.length)+L.map(row).join('')+(A.length?g('AI practice sets',A.length)+A.map(row).join(''):'');
 }
@@ -766,7 +778,7 @@ const ACT={
   rstar:(v,b)=>{const q=S.qs[+v],id=qid(q),on=!ST.has(id);on?ST.add(id):ST.delete(id);saveStars();SFX.star();b.setAttribute('aria-pressed',on);b.innerHTML=icon('star')+(on?'Starred':'Star');const d=b.closest('.rv');d.classList.toggle('st',on);const sm=d.querySelector('summary');let g=sm.querySelector('.gs');if(on&&!g){g=document.createElement('span');g.className='gs';g.textContent='★';sm.querySelector('.n').after(g)}else if(!on&&g)g.remove()},
   copy:async(v,b)=>{const t=(b.dataset.src?document.querySelector(b.dataset.src):b.parentElement).querySelector('code').textContent;let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}catch(e2){ok=false}}if(!ok){toast('Copy failed');return}SFX.tap();b.innerHTML=icon('check');b.classList.add('done');b.setAttribute('aria-label','Copied');toast('Code copied');setTimeout(()=>{if(b.isConnected){b.innerHTML=icon('copy');b.classList.remove('done');b.setAttribute('aria-label','Copy code')}},1600)},
   settings:()=>{SFX.tap();settings()},
-  dlec:async v=>{const k=+v;if(!await withData(k))return;let l=S.shuffle?shuf(pool(k)):pool(k);if(U.len)l=l.slice(0,U.len);drill(l,'lec',LB(k)+' drill')},
+  dlec:async v=>{const k=+v;if(!await withData(k))return;let l=Q.filter(q=>q.t===k);if(S.shuffle)l=shuf(l);if(U.len)l=l.slice(0,U.len);drill(l,'lec',LB(k)+' drill')},
   dweak:()=>{const w=weakList(mastery())[0];if(w)ACT.dlec(w.k);else toast('Finish a quiz first')},
   drec:async()=>{if(await withData(0))drill(Q.filter(isRec),'recur','Recurring')},
   zoom:(v,b)=>openCode(b.parentElement.querySelector('code').textContent),
@@ -776,7 +788,7 @@ const ACT={
   review:()=>{S.filter=S.qs.some((q,k)=>S.ans[k]!==null&&S.ans[k]!==q.a)?'wrong':'unanswered';SFX.tap();$$('[data-act=filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.filter));$('#review').innerHTML=reviewList();rvWatch();$$('#review details').forEach((d,j)=>{d.open=j<3});$('#review').scrollIntoView({behavior:MO()?'smooth':'auto',block:'start'});toast('Showing your mistakes')}
 };
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-act]');if(!b||b.disabled||!M)return;
+  const b=e.target.closest('[data-act]');if(!b||b.disabled||!M||typeof ACT[b.dataset.act]!=='function')return;
   ACT[b.dataset.act](b.dataset.v,b);
 });
 document.addEventListener('pointerdown',e=>{
@@ -791,6 +803,7 @@ document.addEventListener('pointermove',rafEv(e=>{
 }));
 document.addEventListener('change',e=>{
   if(e.target.dataset.set==='shuffle'){S.shuffle=e.target.checked;savePrefs();SFX.tap();refreshSetup()}
+  else if(e.target.dataset.set==='finalOnly'){U.finalOnly=e.target.checked;saveUI();SFX.tap();render()}
 });
 /* swipe between questions on touch screens */
 let touch=null;
@@ -1138,7 +1151,8 @@ const INTRO_SFX={
   /* classic splash: whoosh, three typed lines, loading sweep, chime */
   splash(){noise(0,.55,250,2600,.16);tone(98,.02,.5,'sine',.14,196);keys(.12,6,.036);keys(.38,8,.034);keys(.68,7,.034);tone(220,.15,1.55,'triangle',.045,880);chime(1.72)},
 };
-let INTRO=null;
+let INTRO=null;const INTRO_CBS=[];
+function afterIntro(fn){if(INTRO)INTRO_CBS.push(fn);else setTimeout(fn,400)}
 function stopIntroSound(){if(OUT&&AC){try{OUT.disconnect();OUT=AC.createGain();OUT.connect(AC.destination)}catch(e){}}}
 function playIntro(replay){
   if(INTRO)return;
@@ -1156,7 +1170,7 @@ function playIntro(replay){
     document.documentElement.classList.toggle('still',!MO());
     if(MO())burst(innerWidth/2,innerHeight/2,24,7);
     document.removeEventListener('keydown',onKey,true);
-    setTimeout(()=>{el.remove();block.forEach(e=>e.inert=false);INTRO=null},560);
+    setTimeout(()=>{el.remove();block.forEach(e=>e.inert=false);INTRO=null;INTRO_CBS.splice(0).forEach(f=>setTimeout(f,450))},560);
   };
   INTRO=dismiss;
   function onKey(e){
@@ -1180,7 +1194,7 @@ function playIntro(replay){
 
 /* ---------- adaptive graphics quality ---------- */
 const TIERS=['lite','balanced','high'];
-function setTier(t){const d=document.documentElement;if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
+function setTier(t){const d=document.documentElement;if(U.theme==='classic-indigo'&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
   const gp=window.csqGPU?csqGPU():0;
   return (m&&m<=2)||p<=2||gp===2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||gp===1||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}
@@ -1270,11 +1284,93 @@ async function boot(){
     return;
   }
   for(const t of M.topics){TOPICS[t.id]=t.title;TIDS.push(t.id)}
-  loadPrefs();applyUI();render();odoAll();playIntro(false);
+  loadPrefs();applyUI();render();odoAll();playIntro(false);afterIntro(()=>startTour(false));
   restore().catch(e=>{console.error(e);toast('Could not load your saved progress. Reload to try again.')});
   if(S.topic)prefetch(S.topic);
   /* GPU detection waits for an idle moment, then can only lower the tier picked before first paint */
   const idle=window.requestIdleCallback||(f=>setTimeout(f,200));
   idle(()=>{if(U.qm==='auto'){const c=store.get('csq-tier');if(!(c&&TIERS.includes(c.tier)&&Date.now()-c.ts<12096e5)){const t=hintTier();if(TIERS.indexOf(t)<TIERS.indexOf(tier()))setTier(t)}}BGC.sync();tune()},{timeout:2000});
 }
+/* ---------- reset all progress (confirmation dialog, keeps theme / graphics / text size / tutorial flag) ---------- */
+const RESET_KEYS=['csq-progress','csq-saves','csq-best','csq-wrong','csq-stars','csq-qstat','csq-hist'];
+async function resetAll(){
+  const ok=await ask('⚠️ Reset All Progress?','This will permanently erase your saved quizzes, best scores, weak-question history, stars and stats. Your theme, Full graphics, and text-size settings will be kept. This action cannot be undone.','Reset everything');
+  if(!ok)return;
+  clearInterval(S.tm);clearTimeout(S.at);S.prog=null;S.qs=[];S.ans=[];S.flags=[];S.view='home';
+  RESET_KEYS.forEach(k=>store.del(k));
+  location.reload();
+}
+
+/* ---------- first-visit spotlight tutorial (skippable, replayable from Settings) ---------- */
+const TOUR_STEPS=[
+  {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All topics, or the mixed AI practice tabs. Your best score shows on each card.'},
+  {sel:['#app [data-act="start"]'],t:'Shuffle and practise',d:'Shuffle questions, filter to past final-exam questions only, then start. Keys: 1–4 answer, ← → move, F flag.'},
+  {sel:['#set'],t:'Settings, themes and install',d:'Switch themes, resize text (code blocks too), install the app on PC or phone, or reset your progress.'},
+];
+let TOUR=null;
+const seenTour=()=>{try{return localStorage.getItem('csq-onboarded')==='1'}catch(e){return false}};
+const markTour=()=>{try{localStorage.setItem('csq-onboarded','1')}catch(e){}};
+function startTour(force){
+  if(TOUR||document.getElementById('tour-layer'))return;
+  if(!force&&(seenTour()||S.view!=='home'||closeOv))return;
+  const steps=TOUR_STEPS.map(s=>({...s,el:s.sel.map(q=>[...document.querySelectorAll(q)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.closest('#dock')})).find(Boolean)}));
+  const L=document.createElement('div');L.id='tour-layer';
+  L.innerHTML=`<div id="tour-spotlight"></div><div id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-t" aria-describedby="tour-d"><svg id="tour-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 15h6v6h6v-6h6z" fill="currentColor"/></svg><div class="tc-n" id="tour-n"></div><h3 id="tour-t"></h3><p id="tour-d"></p><div class="tc-a"><button type="button" class="btn sm" data-act="tour-skip">Skip tutorial</button><span class="sp"></span><button type="button" class="btn sm" data-act="tour-back">Back</button><button type="button" class="btn p sm" data-act="tour-next"></button></div></div>`;
+  document.body.append(L);
+  const sp=L.querySelector('#tour-spotlight'),card=L.querySelector('#tour-card'),arrow=L.querySelector('#tour-arrow');
+  const prev=document.activeElement;let i=-1,first=true;
+  const idx=()=>steps.map((s,k)=>s.el&&s.el.isConnected?k:-1).filter(k=>k>=0);
+  function place(){
+    const s=steps[i];if(!s||!s.el)return;
+    const r=s.el.getBoundingClientRect(),p=6,vw=innerWidth,vh=innerHeight;
+    const x=Math.max(2,r.left-p),y=Math.max(2,r.top-p),w=Math.min(vw-4,r.width+p*2),h=Math.min(vh-4,r.height+p*2);
+    sp.style.width=w+'px';sp.style.height=h+'px';sp.style.transform=`translate(${x}px,${y}px)`;
+    const cw=card.offsetWidth,ch=card.offsetHeight,gap=20;
+    let below=y+h+gap+ch<=vh-8,top=below?y+h+gap:y-gap-ch;
+    if(!below&&top<8){top=Math.max(8,vh-ch-8);below=true}
+    const left=Math.min(Math.max(8,x+w/2-cw/2),vw-cw-8);
+    card.style.transform=`translate(${left}px,${top}px)`;
+    const ax=Math.min(Math.max(12,x+w/2-left-12),cw-36);
+    arrow.style.left=ax+'px';arrow.style.top=below?'-1.35rem':'auto';arrow.style.bottom=below?'auto':'-1.35rem';arrow.style.transform=below?'none':'rotate(180deg)';
+    arrow.style.display=(top>y+h||top+ch<y)?'':'none';
+  }
+  function show(n){
+    const ok=idx();if(!ok.length)return end(true);
+    i=n;const pos=ok.indexOf(i),s=steps[i];
+    card.querySelector('#tour-n').textContent=(pos+1)+' / '+ok.length;
+    card.querySelector('#tour-t').textContent=s.t;card.querySelector('#tour-d').textContent=s.d;
+    card.querySelector('[data-act="tour-back"]').hidden=pos===0;
+    const nx=card.querySelector('[data-act="tour-next"]');nx.textContent=pos===ok.length-1?'Got it':'Next';
+    s.el.scrollIntoView({block:'center',behavior:'auto'});
+    if(first){sp.style.transition=card.style.transition='none'}
+    requestAnimationFrame(()=>{place();if(first){first=false;requestAnimationFrame(()=>{sp.style.transition=card.style.transition=''})}nx.focus({preventScroll:true})});
+  }
+  const go=d=>{const ok=idx(),p=ok.indexOf(i)+d;if(p>=ok.length)end(true);else if(p>=0)show(ok[p])};
+  function end(){markTour();document.removeEventListener('keydown',onKey,true);removeEventListener('resize',place);removeEventListener('scroll',place,true);L.remove();TOUR=null;if(prev&&prev.isConnected)try{prev.focus({preventScroll:true})}catch(e){}}
+  function onKey(e){
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}
+    else if(e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();go(1)}
+    else if(e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();go(-1)}
+    else if(e.key==='Tab'){const f=[...card.querySelectorAll('button:not([hidden])')];if(!f.length)return;const a=f.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();f[(a+(e.shiftKey?-1:1)+f.length)%f.length].focus()}
+    else if(!(e.key==='Enter'||e.key===' ')){e.stopPropagation()}
+  }
+  L.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b){end();return}const a=b.dataset.act;if(a==='tour-skip')end();else if(a==='tour-next')go(1);else if(a==='tour-back')go(-1)});
+  document.addEventListener('keydown',onKey,true);addEventListener('resize',place);addEventListener('scroll',place,true);
+  TOUR={end};
+  const ok=idx();if(!ok.length){end();return}show(ok[0]);
+}
+
+/* ---------- installable app (PWA): offline shell + install button ---------- */
+let deferredInstallPrompt=null;
+const isInstalledStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIosSafari=()=>{const ua=navigator.userAgent;return /iP(hone|ad|od)/.test(ua)&&/WebKit/.test(ua)&&!/CriOS|FxiOS|OPiOS/.test(ua)};
+function updateInstallUI(){
+  const btn=document.getElementById('install-btn'),tip=document.getElementById('ios-install-tip'),bd=document.getElementById('installed-badge'),sa=isInstalledStandalone();
+  if(btn)btn.hidden=sa||!deferredInstallPrompt;if(tip)tip.hidden=sa||!isIosSafari();if(bd)bd.hidden=!sa;
+}
+async function promptAppInstall(){if(!deferredInstallPrompt)return;deferredInstallPrompt.prompt();try{await deferredInstallPrompt.userChoice}catch(e){}deferredInstallPrompt=null;updateInstallUI()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;updateInstallUI()});
+addEventListener('appinstalled',()=>{deferredInstallPrompt=null;updateInstallUI()});
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+
 boot();
