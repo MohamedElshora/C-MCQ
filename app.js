@@ -34,7 +34,7 @@ function norm(it){
   let t=it.lecture??it.t;
   if(typeof t==='string'&&/^\d+$/.test(t.trim()))t=+t;
   if(!Number.isInteger(t)){const s=NORM(it.topic??'');const k=TOPICS.findIndex((x,i)=>i&&NORM(x)===s);t=k>0?k:-1}
-  if(!VALID(t))return{err:'missing or invalid "lecture" (1–7, 9–11, or 12–14 for the AI tabs)'};
+  if(!VALID(t))return{err:'missing or invalid "lecture" (1–7, 9–11, 12 or 14)'};
   const c=it.code??it.c,e=it.explanation??it.e;
   const sr=it.source??it.s;return{q:{t,q,c:c==null?'':String(c).replace(/^\n+/,'').replace(/\s+$/,''),o,a,e:e==null?'':String(e).trim(),s:Array.isArray(sr)?sr.map(String):sr?[String(sr)]:[],l:it.l|0}};
 }
@@ -48,7 +48,7 @@ const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1
 const RX=/(\/\/.*)|([$@]*"(?:[^"\\\n]|\\.)*")|('(?:[^'\\]|\\.)')|\b(abstract|bool|break|byte|case|catch|char|class|const|continue|decimal|default|do|double|else|false|float|for|foreach|if|in|int|internal|long|new|null|object|out|params|private|protected|public|ref|return|short|static|string|switch|true|try|ushort|var|void|while|virtual|override|base|this|struct|get|set|dynamic|sealed|using|namespace|is|as|enum|operator|implicit|explicit|checked|unchecked|foreach|lock|throw|finally|goto|yield|interface|readonly|volatile)\b|\b(\d+(?:\.\d+)?[fdm]?)\b/g;
 function hl(c){let o='',l=0,m;RX.lastIndex=0;while((m=RX.exec(c))){o+=esc(c.slice(l,m.index));const k=m[1]?'c':(m[2]||m[3])?'s':m[4]?'k':'n';o+=`<span class="t-${k}">${esc(m[0])}</span>`;l=RX.lastIndex}return o+esc(c.slice(l))}
 const code=c=>c?`<div class="cw"><button class="cp zm" data-act="zoom" aria-label="Open code in focus view" title="Focus view (V)">${icon('max')}</button><button class="cp" data-act="copy" aria-label="Copy code" title="Copy code">${icon('copy')}</button><pre class="code"><code>${hl(c).split('\n').map(l=>'<span class="cl"></span>'+l).join('\n')}</code></pre></div>`:'';
-var STV=0;const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(typeof toast==='function'&&!store._w){store._w=1;setTimeout(()=>{store._w=0},30000);toast('Storage is full, so progress may not be saved. Discard old saved quizzes.')}return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+var STV=0,FACTORY=false;const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){if(FACTORY)return false;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(typeof toast==='function'&&!store._w){store._w=1;setTimeout(()=>{store._w=0},30000);toast('Storage is full, so progress may not be saved. Discard old saved quizzes.')}return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 for(const k of Object.keys(store))if(k!=='get'&&typeof store[k]==='function'){const f=store[k];store[k]=function(){STV++;return f.apply(store,arguments)}}
 const best=()=>store.get('csq-best')||{};
 const saveBest=(k,p)=>{const b=best();if(!(b[k]>=p)){b[k]=p;store.set('csq-best',b);return true}return false};
@@ -211,7 +211,7 @@ let PAL=null;const pal=()=>PAL||(PAL=(()=>{const cs=getComputedStyle(document.do
 /* code-glyph sprites: each glyph/colour pair is drawn once, then copied with drawImage (fillText every frame is slow) */
 const SPR=new Map();if(document.fonts)document.fonts.addEventListener('loadingdone',()=>SPR.clear());
 function sprite(t,c){const k=t+'\n'+c;let o=SPR.get(k);if(o)return o;
-  const r=2,f='700 16px "IBM Plex Mono",monospace',m=cx.font=f,w=Math.ceil(cx.measureText(t).width)+6,h=24,cv=document.createElement('canvas');
+  const r=2,f='700 16px "JetBrains Mono",monospace',m=cx.font=f,w=Math.ceil(cx.measureText(t).width)+6,h=24,cv=document.createElement('canvas');
   cv.width=w*r;cv.height=h*r;const g=cv.getContext('2d');g.scale(r,r);g.font=f;g.textAlign='center';g.fillStyle=c;g.fillText(t,w/2,18);
   o={c:cv,w,h,b:18};SPR.set(k,o);return o}
 const fxSize=()=>{const dpr=FXD();clearTimeout(idleFx.t);if(fx.width!==Math.round(innerWidth*dpr)||fx.height!==Math.round(innerHeight*dpr)){fx.width=innerWidth*dpr;fx.height=innerHeight*dpr}};
@@ -292,6 +292,8 @@ function overlay(html,onClose){
   const f=w.querySelector('[data-focus]');if(f)f.focus();
   return w;
 }
+/* short label for a topic: whole comma-separated parts (commas inside brackets do not split) while they fit */
+const shortTitle=t=>{const p=[];let d=0,cur='';for(const ch of String(t)){if(ch==='(')d++;else if(ch===')')d=Math.max(0,d-1);if(ch===','&&!d){p.push(cur.trim());cur=''}else cur+=ch}p.push(cur.trim());let o=p[0];for(let i=1;i<p.length&&(o+', '+p[i]).length<=44;i++)o+=', '+p[i];return o};
 const ask=(title,text,yes)=>new Promise(res=>overlay(`<div class="glass modal" role="alertdialog" aria-modal="true" aria-labelledby="dt"><h2 id="dt">${title}</h2><p>${text}</p><div class="acts"><button class="btn" data-close data-focus>Cancel</button><button class="btn p" data-yes>${yes}</button></div></div>`,res));
 function settings(){
   const w=overlay(`<div class="glass modal sheet" role="dialog" aria-modal="true" aria-labelledby="st">
@@ -307,13 +309,14 @@ function settings(){
     <button class="btn" data-replay>Replay startup animation</button>
     <button class="btn" data-tour>Replay tutorial</button>
     <div class="field pwa"><span>Install</span><button class="btn p" type="button" id="install-btn" data-install hidden>📲 Install App</button><p class="tip-ios" id="ios-install-tip" hidden>On iPhone / iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p><p class="tip-ios" id="installed-badge" hidden>✓ Installed. You are using the app.</p></div>
-    <div class="danger"><h3>Danger zone</h3><button class="btn btn-danger" type="button" data-act="confirm-reset">Reset All Progress…</button></div>
+    <div class="danger"><h3>Danger zone</h3><button class="btn btn-danger" type="button" data-act="confirm-reset">Reset All Progress…</button><button class="btn btn-danger" type="button" data-act="factory-reset">Factory reset…</button><p class="tip-ios">Factory reset erases everything, including settings and the tutorial, as if you were opening the site for the first time.</p></div>
     <p class="by">Made by <b>MohamedElshora</b> · v3</p>
   </div>`);
   w.querySelector('[data-replay]').addEventListener('click',()=>{closeOv();playIntro(true)});
   w.querySelector('[data-tour]').addEventListener('click',()=>{closeOv();setTimeout(()=>startTour(true),250)});
   w.querySelector('[data-install]').addEventListener('click',promptAppInstall);
   w.querySelector('[data-act="confirm-reset"]').addEventListener('click',resetAll);
+  w.querySelector('[data-act="factory-reset"]').addEventListener('click',factoryReset);
   updateInstallUI();
   w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm,true);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote();SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',gfxOn(x.dataset.qm)));{const sm=w.querySelector('[data-qm]')?.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote()}w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
@@ -537,7 +540,6 @@ function ixRows(b){
   return g('Lectures',L.length)+L.map(row).join('')+(A.length?g('AI practice sets',A.length)+A.map(row).join(''):'');
 }
 /* update the setup panel in place so changes can animate */
-/* update the setup panel in place so changes can animate */
 function refreshSetup(){
   const box=$('.cfg code');if(!box)return;
   const lines=cfgLines();[...box.children].forEach((el,i)=>{const t=document.createElement('span');t.innerHTML=lines[i];if(el.innerHTML!==t.innerHTML){el.innerHTML=lines[i];replay(el,'flash')}});
@@ -598,7 +600,7 @@ function qCard(dir){
   const q=S.qs[S.i],a=S.ans[S.i],n=S.qs.length;
   return `<article class="glass qcard ${dir||''}${isStar(q)?' gold':''}${isLong(q)?' split':''}" id="qc">
     <svg class="orn" viewBox="0 0 240 140" aria-hidden="true"><circle cx="212" cy="8" r="96" fill="var(--orn)" opacity=".65"/><path d="M118-14A112 112 0 0 0 250 78" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-opacity=".45"/></svg>
-    <div class="meta"><span class="qidx">Question <b>${S.i+1}</b> of ${n}</span><span class="sp"></span><span class="tag" title="${esc(TOPICS[q.t])}">${q.t>=12?esc(TOPICS[q.t])+(q.l?`, Lec ${q.l}`:''):`Lec ${q.t}: ${esc(TOPICS[q.t].split(',')[0])}`}</span>${SRC(q)}${recB(q)}</div>
+    <div class="meta"><span class="qidx">Question <b>${S.i+1}</b> of ${n}</span><span class="sp"></span><span class="tag" title="${esc(TOPICS[q.t])}">${q.t>=12?esc(TOPICS[q.t])+(q.l?`, Lec ${q.l}`:''):`Lec ${q.t}: ${esc(shortTitle(TOPICS[q.t]))}`}</span>${SRC(q)}${recB(q)}</div>
     <h2 dir="auto">${esc(q.q)}</h2>
     <div class="qb2">${q.c?`<div class="qcode">${code(q.c)}</div>`:''}<div class="opts ${dir?'enter':''}">${q.o.map((o,k)=>`<button class="${optClass(k)}" style="--n:${k}" data-act="pick" data-v="${k}" aria-pressed="${a===k}" ${(a!==null&&!exam())||(S.cuts[S.i]||[]).includes(k)?'disabled':''}><span class="key">${L[k]}</span><span class="tx" dir="auto">${esc(o)}</span><span class="mk" aria-hidden="true">${mark(k)}</span></button>`).join('')}</div></div>
     <div id="fb">${feedback()}</div>
@@ -816,9 +818,6 @@ document.addEventListener('touchstart',e=>{touch=S.view==='quiz'&&e.touches.leng
 document.addEventListener('touchend',e=>{if(!touch||closeOv)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)goTo(S.i+(dx<0?1:-1))},{passive:true});
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('hid',document.hidden);if(document.hidden){saveProg();try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}});
 addEventListener('pagehide',saveProg);
-document.addEventListener('change',e=>{
-  if(e.target.matches&&e.target.matches('[data-lsel]')){const v=+e.target.value;e.target.value='';if(v)ACT.dlec(v)}
-});
 document.addEventListener('keydown',e=>{
   if(!M)return;
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();if(closeOv&&$('.sx'))closeOv();else openSearch();return}
@@ -856,7 +855,7 @@ function mastery0(){
 const tiles=()=>{
   const s=starQs().length,w=wrongQs().length,rc=M?M.recurring:0,m=mastery(),pc=Math.round(m.got/Math.max(1,total())*100);
   const t=(act,ic,b,sm,off,cls)=>`<button class="qt ${cls||''}" data-act="${act}" ${off?'disabled':''}><span class="qi">${icon(ic)}</span><span class="qb"><b>${b}</b><small>${sm}</small></span></button>`;
-  return `<div class="qa" role="group" aria-label="Quick actions">${t('search','search','Search the bank','Ctrl K or /',0)}${t('dstar','star','Starred drill',s?s+(s===1?' question':' questions'):'Star questions as you practise',!s,'gold')}${t('dwrong','retry','Retry queue',w?w+(w===1?' question':' questions')+' to fix':'Nothing to fix yet',!w)}${t('drec','repeat','Recurring',rc?rc+' repeated questions':'No repeats found',!rc,'gold')}${t('stats','chart','Mastery',pc+'% of the bank mastered',0)}</div>`;
+  return `<div class="qa" role="group" aria-label="Quick actions">${t('search','search','Search the bank','Ctrl K or /',0)}${t('dstar','star','Starred drill',s?s+(s===1?' question':' questions'):'Star questions as you practise',!s,'gold')}${t('dwrong','retry','Retry queue',w?w+(w===1?' question':' questions')+' to fix':'Nothing to fix yet',!w)}${t('drec','repeat','Recurring',rc?rc+(rc===1?' repeated question':' repeated questions'):'No repeats found',!rc,'gold')}${t('stats','chart','Mastery',pc+'% of the bank mastered',0)}</div>`;
 };
 async function drill(list,kind,lbl,at){
   if(!list.length)return;
@@ -873,7 +872,6 @@ const mapCells=()=>{const l=S.qs.map((_,k)=>k).filter(k=>fm(k,S.mf,S.ans,S.qs,S.
 const stripCells=()=>{const n=S.qs.length,a=answered(),c=score(),p=a?Math.round(c/a*100):0,t=fmt(secs());
   return exam()?[['Answered',a,'s-a','--acc'],['Left',n-a,'s-l','--warn'],['Time',t,'tm2','--acc2']]:[['Answered',a,'s-a','--acc'],['Correct',c,'s-c','--ok'],['Wrong',a-c,'s-w','--bad'],['Accuracy',p+'%','s-p','--acc2'],['Time',t,'tm2','--acc']]};
 const stripSum=()=>{const a=answered(),n=S.qs.length;return exam()?`${a}/${n} answered`:`${a?Math.round(score()/a*100):0}% · ${a}/${n}`};
-function stripView(){const o=U.strip;return `<section class="strip" id="strip" aria-label="Live statistics"><button class="sh" data-act="strip" aria-expanded="${o}" aria-controls="sb"><span>Live stats</span><span class="ss" id="ssum">${stripSum()}</span>${icon('chev')}</button><div class="sb" id="sb" ${o?'':'hidden'}>${stripCells().map(c=>`<div class="stat" style="--c:var(${c[3]})"><b id="${c[2]}">${c[1]}</b>${c[0]}${c[2]==='s-p'?`<i class="mini" id="s-b" style="width:${parseInt(c[1])}%"></i>`:''}</div>`).join('')}</div></section>`}
 function syncStrip(){stripCells().forEach(c=>{const e=document.getElementById(c[2]);if(e)e.textContent=c[1]});const b=$('#s-b');if(b){const a=answered();b.style.width=(a?Math.round(score()/a*100):0)+'%'}const m=$('#ssum');if(m)m.textContent=stripSum()}
 /* persist results */
 function commit(){
@@ -914,7 +912,7 @@ async function openSearch(){
   const where=q=>{if(!rx)return'';const j=q.o.findIndex(o=>rx.test(o));if(j>-1)return `<span class="st2" dir="auto"><em>Option ${L[j]}</em>${sn(q.o[j])}</span>`;if(q.c&&rx.test(q.c))return `<span class="st2"><em>Code</em>${sn(q.c)}</span>`;if(q.e&&rx.test(q.e))return `<span class="st2" dir="auto"><em>Explanation</em>${sn(q.e)}</span>`;return''};
   const draw=()=>{
     const n=nshow(),cnt={};HL.forEach(h=>{const t=Q[h.i].t;cnt[t]=(cnt[t]||0)+1});let out='',last=null;
-    HL.slice(0,n).forEach((h,j)=>{const q=Q[h.i];if(q.t!==last){last=q.t;out+=`<div class="sg" role="presentation"><span dir="auto">${esc(LB(q.t))}${q.t>=12?'':' · '+esc(TOPICS[q.t].split(',')[0])}</span><span>${cnt[q.t]}</span></div>`}
+    HL.slice(0,n).forEach((h,j)=>{const q=Q[h.i];if(q.t!==last){last=q.t;out+=`<div class="sg" role="presentation"><span dir="auto">${esc(LB(q.t))}${q.t>=12?'':' · '+esc(shortTitle(TOPICS[q.t]))}</span><span>${cnt[q.t]}</span></div>`}
       out+=`<button class="sr${j===sel?' on':''}" role="option" id="so${j}" aria-selected="${j===sel}" data-hit="${j}" tabindex="-1"><span class="st1" dir="auto">${isStar(q)?'<span class="gs">★</span> ':''}${sn(q.q)}</span>${where(q)}</button>`});
     box.innerHTML=out||(rx?`<div class="sxe">Nothing found for “${esc(raw)}”.</div>`:'<div class="sxe">Type to search. Try “override”, “ref” or “jagged”.</div>');
     const gr=Object.keys(cnt).length;
@@ -946,17 +944,11 @@ async function openSearch(){
 }
 
 /* ---------- round 3: lecture rail, HUD, performance, code viewer, shortcuts ---------- */
-const rbar=()=>`<div class="rp" id="rp" role="presentation"><i style="width:${(S.i+1)/S.qs.length*100}%"></i></div>`;
 function lecStats(){
   const m=mastery(),qs=obj(QK),T={};
   TIDS.filter(k=>k).forEach(k=>{const o=m.T[k]||{n:0,a:0,c:0,s:0};T[k]={n:countOf(k),a:o.a,c:o.c,s:o.s}});
   if(S.view==='quiz'){const seen=new Set();S.qs.forEach((q,k)=>{const a=S.ans[k];if(a===null||!T[q.t])return;const id=qid(q),r=qs[id];T[q.t].a++;if(a===q.a)T[q.t].c++;if(!(Array.isArray(r)&&r[0]>0)&&!seen.has(id)){seen.add(id);T[q.t].s++}})}
   return T;
-}
-function railIn(){
-  const T=lecStats(),cur=curLec();
-  return `<i class="rind" aria-hidden="true"></i><div class="rh2">Lectures</div>`+TIDS.filter(k=>k).map(k=>{const o=T[k],pc=o.n?Math.min(100,Math.round(o.s/o.n*100)):0,ac=o.a?Math.round(o.c/o.a*100):null;
-    return `<button class="rl${k===cur?' cur':''}" data-act="dlec" data-v="${k}" title="${esc(TOPICS[k])}" ${o.n?'':'disabled'}${k===cur?' aria-current="true"':''}><span class="rt"><b dir="auto">${esc(LB(k))}</b><em>${ac==null?'–':ac+'%'}</em></span><span class="rp2"><i style="width:${pc}%"></i></span><small>${o.s}/${o.n} seen</small></button>`}).join('');
 }
 function moveInd(r){
   const i=r.querySelector('.rind'),c=r.querySelector('.rl.cur');if(!i)return;
@@ -971,9 +963,7 @@ function syncRail(){
     b.querySelector('em').textContent=ac==null?'–':ac+'%';b.querySelector('.rp2 i').style.width=pc+'%';b.querySelector('small').textContent=o.s+'/'+o.n+' seen'});
   moveInd(r);
 }
-function initRail(){const r=$('#rail'),i=r&&r.querySelector('.rind');if(!i)return;i.style.transition='none';moveInd(r);void i.offsetWidth;i.style.transition=''}
 addEventListener('resize',()=>{const r=$('#rail');if(r)moveInd(r)});
-const lsel=()=>`<label class="rsel"><span>Lecture drill</span><select data-lsel aria-label="Drill a lecture"><option value="">Jump to a lecture…</option>${TIDS.filter(k=>k).map(k=>`<option value="${k}">${esc(LB(k))}${k>=12?'':' · '+esc(TOPICS[k].split(',')[0])}</option>`).join('')}</select></label>`;
 function ring(){const n=S.qs.length,a=answered(),p=Math.round(a/n*100);
   return `<span class="hr" id="hr" role="img" aria-label="${a} of ${n} answered, ${p} percent"><span class="rg"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="t" cx="20" cy="20" r="16"/><circle class="v" cx="20" cy="20" r="16" style="stroke-dashoffset:${100.53*(1-a/n)}"/></svg><b>${p}%</b></span><span class="tx">${a} / ${n}</span></span>`}
 function syncHud(){
@@ -1305,11 +1295,29 @@ async function boot(){
 /* ---------- reset all progress (confirmation dialog, keeps theme / graphics / text size / tutorial flag) ---------- */
 const RESET_KEYS=['csq-progress','csq-saves','csq-best','csq-wrong','csq-stars','csq-qstat','csq-hist'];
 async function resetAll(){
-  const ok=await ask('⚠️ Reset All Progress?','This will permanently erase your saved quizzes, best scores, weak-question history, stars and stats. Your theme, Full graphics, and text-size settings will be kept. This action cannot be undone.','Reset everything');
+  const ok=await ask('⚠️ Reset All Progress?','This will permanently erase your saved quizzes, best scores, weak-question history, stars and stats. Your theme, graphics mode and text-size settings will be kept. This action cannot be undone.','Reset everything');
   if(!ok)return;
   clearInterval(S.tm);clearTimeout(S.at);S.prog=null;S.qs=[];S.ans=[];S.flags=[];S.view='home';
   RESET_KEYS.forEach(k=>store.del(k));
   location.reload();
+}
+
+/* ---------- factory reset: back to the very first visit (settings, progress, tutorial flag, intro, offline cache) ----------
+   Only this site's own 'csq-' entries are removed: on github.io other projects share the same origin and must not be touched. */
+async function factoryReset(){
+  const ok=await ask('⚠️ Factory reset?','This erases everything this site has saved on this device: saved quizzes, best scores, stars, history and stats, plus your theme, graphics, text-size and sound settings and the tutorial. It reloads as if you were opening it for the first time. This action cannot be undone.','Factory reset');
+  if(!ok)return;
+  FACTORY=true; /* from here nothing may save: pagehide/visibilitychange autosave would otherwise write progress back */
+  clearInterval(S.tm);clearTimeout(S.at);S.prog=null;S.qs=[];S.ans=[];S.flags=[];S.view='home';
+  const wipe=st=>{try{Object.keys(st).filter(k=>k.startsWith('csq-')).forEach(k=>st.removeItem(k))}catch(e){}};
+  wipe(localStorage);wipe(sessionStorage);
+  /* offline copy: only dropped while online, otherwise the reload could not fetch the site again */
+  if(navigator.onLine!==false){
+    try{if('caches'in window)for(const k of await caches.keys())if(k.startsWith('csq-'))await caches.delete(k)}catch(e){}
+    try{if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())if(location.href.startsWith(r.scope))await r.unregister()}catch(e){}
+  }
+  wipe(localStorage);wipe(sessionStorage);
+  location.replace(location.pathname);
 }
 
 /* ---------- first-visit spotlight tutorial (skippable, replayable from Settings) ---------- */

@@ -1,5 +1,5 @@
 /* Offline-first shell. Bump CACHE when shipping new files; the version also changes with the query strings in index.html. */
-const CACHE = 'csq-shell-v23';
+const CACHE = 'csq-shell-v25';
 const PRECACHE = [
   "./",
   "./index.html",
@@ -7,22 +7,11 @@ const PRECACHE = [
   "./app.css?v=11",
   "./fusion.css?v=5",
   "./extras.css?v=14",
-  "./app.js?v=22",
+  "./app.js?v=24",
   "./data/manifest.json",
-  "./data/topics/01-syntax-input-output-variables-types.json",
-  "./data/topics/02-type-conversion-casting-boxing-unboxing.json",
-  "./data/topics/03-switch-case-logical-operators-loops-nest.json",
-  "./data/topics/04-arrays-multi-dimensional-arrays-jagged-a.json",
-  "./data/topics/05-strings-string-builder-methods-recursion.json",
-  "./data/topics/06-parameter-passing-value-ref-out-params-o.json",
-  "./data/topics/07-structures-properties-indexers.json",
-  "./data/topics/09-oop-classes-objects-constructors-static.json",
-  "./data/topics/10-base-class-initialization-constructor-ch.json",
-  "./data/topics/11-overriding-virtual-override-abstract-cla.json",
-  "./data/topics/12-claude-test.json",
-  "./data/topics/14-gemini-test.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/icon-512-maskable.png",
   "./icons/apple-touch-icon.png"
 ];
 
@@ -30,7 +19,12 @@ self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
       /* one missing file must not block installing the whole app */
-      .then(cache => Promise.all(PRECACHE.map(u => cache.add(u).catch(() => {}))))
+      .then(cache => Promise.all(PRECACHE.map(u => cache.add(u).catch(() => {})))
+        /* The app requests each topic as file?v=<hash>, and cache matching includes the query string, so the topic files must be
+           cached under exactly those URLs (read from the manifest). Without this they were only cached after being opened online. */
+        .then(() => cache.match('./data/manifest.json'))
+        .then(r => r ? r.json() : null)
+        .then(m => m && Promise.all(m.topics.map(t => cache.add('./' + t.file + '?v=' + t.v).catch(() => {})))))
       .then(() => self.skipWaiting())
   );
 });
