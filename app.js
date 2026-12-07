@@ -258,22 +258,24 @@ var BGC=(()=>{const bg=$('.bg');if(!bg)return{sync(){}};const cv=document.create
   const C=[{c:[13,3],dx:14,dy:9,s:1.18,dur:24,del:0,rev:0},{c:['W-1',39],dx:14,dy:9,s:1.18,dur:31,del:-9,rev:1},{c:[45,'H+5'],dx:14,dy:9,s:1.18,dur:28,del:-4,rev:0}];
   const rgb=c=>{g.fillStyle='#000';g.fillStyle=c;const v=g.fillStyle;if(v[0]==='#')return[1,3,5].map(i=>parseInt(v.slice(i,i+2),16)).join(',');const m=v.match(/[\d.]+/g);return m?m.slice(0,3).join(','):'0,0,0'};
   const RM=matchMedia('(prefers-reduced-motion: reduce)');let vis=null;
-  const on=()=>tier()==='balanced'&&!document.hidden&&(vis===null?(vis=getComputedStyle(bg).display!=='none'):vis);
+  /* phones: the mesh is baked ONCE per theme into a small canvas (a GPU texture the browser just stretches) and never redrawn, so it costs no JS or shader time per frame */
+  const PH=!!window.IS_PHONE;let bakedW=0;
+  const on=()=>(PH?tier()!=='lite':tier()==='balanced')&&!document.hidden&&(vis===null?(vis=getComputedStyle(bg).display!=='none'):vis);
   function colours(){const l=document.documentElement.dataset.look,cs=getComputedStyle(document.documentElement);L=l==='fusion'?F:C;
     cols=(l==='fusion'?['#5b5ff5','#c4509c','#168fa8']:['--b1','--b2','--b3'].map(v=>cs.getPropertyValue(v).trim()||'#5b5ff5')).map(rgb);
     op=l==='fusion'?.5:parseFloat(cs.getPropertyValue('--blob'))||.55}
-  function draw(now){const W=innerWidth,H=innerHeight,vm=Math.max(W,H)/100,cw=128,ch=Math.max(1,Math.round(cw*H/W)),k=cw/W;
+  function draw(now){const W=innerWidth,H=innerHeight,vm=Math.max(W,H)/100,cw=PH?256:128,ch=Math.max(1,Math.round(cw*H/W)),k=cw/W;
     if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
-    g.clearRect(0,0,cw,ch);const t=(now-t0)/1000,mo=U.motion&&!RM.matches;
+    g.clearRect(0,0,cw,ch);const t=(now-t0)/1000,mo=!PH&&U.motion&&!RM.matches;
     L.forEach((b,i)=>{let f=0;if(mo){const raw=(t-b.del)/b.dur,cyc=Math.floor(raw);f=raw-cyc;if(cyc%2)f=1-f;if(b.rev)f=1-f;f=f*f*(3-2*f)}
       const px=v=>typeof v==='string'?(v[0]==='W'?W:H)+parseFloat(v.slice(1))*vm:v*vm;
       const x=(px(b.c[0])+b.dx*vm*f)*k,y=(px(b.c[1])+b.dy*vm*f)*k,r=31*Math.SQRT2*.66*vm*(1+(b.s-1)*f)*k;
       const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${cols[i]},${op})`);gr.addColorStop(1,`rgba(${cols[i]},0)`);g.fillStyle=gr;g.fillRect(0,0,cw,ch)})}
   /* the blobs move ~5 px a second, so 15 fps is visually identical to 60; a timer between frames keeps the main thread asleep */
   let tmo=0;
-  function loop(now){raf=0;if(!on())return;last=now;draw(now);if(U.motion&&!RM.matches)tmo=setTimeout(()=>{tmo=0;raf=requestAnimationFrame(loop)},62)}
+  function loop(now){raf=0;if(!on())return;last=now;draw(now);bakedW=innerWidth;if(!PH&&U.motion&&!RM.matches)tmo=setTimeout(()=>{tmo=0;raf=requestAnimationFrame(loop)},62)}
   function sync(){cancelAnimationFrame(raf);clearTimeout(tmo);raf=tmo=0;vis=null;if(!on())return;colours();last=0;raf=requestAnimationFrame(loop)}
-  document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>{if(!on())return;if(!L)colours();draw(performance.now())});
+  document.addEventListener('visibilitychange',sync);addEventListener('resize',()=>{if(!on())return;if(PH&&Math.abs(innerWidth-bakedW)<40)return;/* phone: the browser UI bar showing/hiding must not trigger a re-bake */if(!L)colours();draw(performance.now());bakedW=innerWidth});
   return{sync}})();
 function toast(t){$$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)}
 const toTop=()=>scrollTo({top:0,behavior:MO()?'smooth':'auto'});

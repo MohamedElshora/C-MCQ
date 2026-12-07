@@ -85,3 +85,44 @@ html[data-look=classic] .themes>.tgrp{font-size:.72rem;font-weight:700;letter-sp
 /* Settings is a grid: without this its single column grew to the widest unwrappable child and overflowed the panel at larger text sizes */
 .ov .modal{grid-template-columns:minmax(0,1fr)}
 .ov .modal .btn{white-space:normal}
+
+/* ================= PHONES ONLY (html.phone) =================
+   "Zero-cost glass": the look of frosted glass without per-frame blur. Desktop is untouched.
+   1) no backdrop-filter on cards/bars/tabs (only the modal backdrop blurs, and only on Full graphics)
+   2) optical faux-glass: tint + directional rim + inner catchlight, which over a smooth mesh looks the same as blur
+   3) the animated blobs are replaced by one baked, static mesh texture (see BGC in app.js)
+   4) no box-shadow transitions (they repaint on the main thread); only transform/opacity/colour change
+   5) layout containment so one changing option never re-lays-out the page */
+html.phone :is(.glass,.qcard,.qt,.launch,.anchor,.bar,.dock,.abar,.qhead,.pop,.spop,.modal,.toast,.sx,.opt,.btn,.card,.topt){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.phone .bar::before,html.phone .qhead{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* sticky bars lose their blur, so give them the denser fill the Balanced tier already uses */
+html.phone .bar::before{background:color-mix(in srgb,var(--canvas,var(--bg)) 97%,transparent)}
+html.phone .qhead{background:color-mix(in srgb,var(--canvas,var(--bg)) 99%,transparent)}
+html.phone[data-look=classic] .bar{background:linear-gradient(155deg,var(--glass),var(--glass2)),color-mix(in srgb,var(--solid) 90%,transparent)}
+/* modal backdrop: the single real blur, Full graphics only (html:not([data-q=high]) .ov already turns it off otherwise) */
+
+/* baked mesh instead of the three drifting blobs */
+html.phone:not(.lite) .bg.cv i{display:none}
+html.phone:not(.lite) .bg.cv canvas.bgc{display:block}
+
+/* optical faux-glass: rim colours per theme (flat themes are already opaque and stay as they are) */
+html.phone{--rim-t:rgba(255,255,255,.20);--rim-l:rgba(255,255,255,.13);--catch:rgba(255,255,255,.12)}
+html.phone[data-theme=fusion]{--rim-t:rgba(244,114,182,.30);--rim-l:rgba(165,160,255,.20);--catch:rgba(244,114,182,.16)}
+html.phone[data-theme=aurora]{--rim-t:rgba(192,132,252,.30);--rim-l:rgba(132,137,255,.20);--catch:rgba(192,132,252,.16)}
+html.phone[data-theme=ocean]{--rim-t:rgba(56,189,248,.30);--rim-l:rgba(45,212,191,.18);--catch:rgba(56,189,248,.16)}
+html.phone[data-theme=midnight]{--rim-t:rgba(255,255,255,.16);--rim-l:rgba(255,255,255,.09);--catch:rgba(255,255,255,.10)}
+html.phone[data-theme=daylight]{--rim-t:rgba(255,255,255,.95);--rim-l:rgba(255,255,255,.80);--catch:rgba(255,255,255,.90)}
+html.phone:not(.lite):is([data-theme=fusion],[data-theme=aurora],[data-theme=ocean],[data-theme=midnight],[data-theme=daylight]) :is(.glass:not(.launch),.qcard,.qt,.anchor){
+  border-top-color:var(--rim-t);border-left-color:var(--rim-l);
+  box-shadow:inset 0 1px 0 var(--catch),var(--shadow,var(--sh-md))}
+
+html.phone[data-look=classic]:not(.lite):is([data-theme=aurora],[data-theme=ocean],[data-theme=midnight],[data-theme=daylight]) .launch.glass{
+  border-top-color:var(--rim-t);border-left-color:var(--rim-l);
+  box-shadow:inset 0 1px 0 var(--catch),var(--shadow,var(--sh-md))}
+
+/* no box-shadow in transitions: transform/opacity/colour only */
+html.phone:not(.still) :is(.btn,.chip,.qt,.opt,.star,.qd,.card,.ringbtn,.flag,.cell){transition:transform .2s var(--ease,ease),background-color .2s var(--ease,ease),border-color .2s var(--ease,ease),color .2s var(--ease,ease),opacity .25s var(--ease,ease)}
+html.phone:not(.still) .btn.p{transition:transform .2s var(--ease,ease),background-color .2s var(--ease,ease),border-color .2s var(--ease,ease),opacity .25s var(--ease,ease),translate .3s var(--ease,ease)}
+
+/* containment */
+html.phone #app,html.phone pre.code{contain:layout style}
