@@ -22,7 +22,8 @@ if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;el
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 if(window.IS_PHONE&&/^(aurora|ocean|midnight|daylight)$/.test(r.theme||'')&&!(typeof r.qmUser==='boolean'?r.qmUser:(r.qm&&r.qm!=='full')))T='balanced';
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
-var th=r.theme||'fusion';if(/^(aurora|ocean|midnight|daylight|classic-indigo|light|dark|amoled)$/.test(th))d.dataset.theme=th;
+/* phones default to the flat Light theme (fastest). Saves from before this rule (pd flag missing) that still hold the old default, Fusion, move to Light once */
+var th=window.IS_PHONE?((r.pd!==true&&(!r.theme||r.theme==='fusion'))?'light':(r.theme||'light')):(r.theme||'fusion');if(/^(aurora|ocean|midnight|daylight|classic-indigo|light|dark|amoled)$/.test(th))d.dataset.theme=th;
 else if(th==='fusion'){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
@@ -1136,7 +1137,29 @@ html.phone:not(.still) :is(.btn,.chip,.qt,.opt,.star,.qd,.card,.ringbtn,.flag,.c
 html.phone:not(.still) .btn.p{transition:transform .2s var(--ease,ease),background-color .2s var(--ease,ease),border-color .2s var(--ease,ease),opacity .25s var(--ease,ease),translate .3s var(--ease,ease)}
 
 /* containment */
-html.phone #app,html.phone pre.code{contain:layout style}
+/* pre.code holds the line-number counter (counter-reset:ln); "contain:style" on it scoped the counter and every line read 1 on phones */
+html.phone #app{contain:layout style}
+html.phone pre.code{contain:layout}
+
+/* Lag hint popup ("The site seems to be lagging…"): it reuses .toast, which is click-through (pointer-events:none)
+   and fades itself out after 2.4s. This popup has buttons and stays up for 20s, so it must take taps and stay visible.
+   Lives here (not app.css) because extras.css loads in both looks; app.css is switched off in Fusion. */
+.toast.lagt{
+  pointer-events:auto;animation:none;opacity:1;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+  width:min(calc(100vw - 24px),520px);max-width:calc(100vw - 24px);box-sizing:border-box;
+  z-index:200;touch-action:manipulation;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 88px)
+}
+.toast.lagt span{flex:1 1 100%;text-align:center}
+.toast.lagt button{
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line,var(--hair-s,currentColor));
+  background:var(--glass,var(--surface,transparent));color:var(--ink,inherit);font-family:inherit;font-weight:700;font-size:14px;line-height:1.2
+}
+.toast.lagt button.go{background:var(--acc,var(--accent,#6366f1));border-color:transparent;color:var(--on-acc,#fff)}
+html:not(.still) .toast.lagt{animation:lagin .3s ease-out}
+@keyframes lagin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 <style id="appcss" media="all">/* C# Quiz: themes, components, animations, quality tiers */
 @font-face{font-family:"Manrope Fallback";src:local("Arial");size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
@@ -1963,7 +1986,7 @@ html.hid .gate .gbtn::after{animation-play-state:paused!important}
 [data-theme=classic-indigo] .btn.p{background:#6366f1;border-color:#818cf8;color:#fff;box-shadow:0 0 18px rgba(99,102,241,.5)}
 [data-theme=classic-indigo] .btn.p:hover:not(:disabled){background:#4f46e5}
 .lagt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:min(92vw,520px)}
-.lagt button{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:10px;padding:6px 12px;font:700 13px/1.2 inherit;cursor:pointer}
+.lagt button{border:1px solid var(--line);background:var(--glass);color:var(--ink);border-radius:10px;padding:6px 12px;font-weight:700;font-size:13px;line-height:1.2;font-family:inherit;cursor:pointer}
 .lagt button.go{background:var(--acc);border-color:transparent;color:var(--on-acc)}
 [data-theme=classic-indigo] .opt.sel .key{background:#6366f1;color:#fff}
 [data-theme=classic-indigo] .opt.ok .key{background:#34d399;color:#0b1220}
@@ -1984,7 +2007,7 @@ html.hid .gate .gbtn::after{animation-play-state:paused!important}
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"><div class="home" aria-busy="true" aria-label="Loading"><div class="topics"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261206-d</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261214-a</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -2152,9 +2175,12 @@ const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationF
 let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelRatio||1)*FXR);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-const U={qm:'full',qmUser:false,fs:1,strip:true,theme:'fusion',finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+/* theme default: phones start on the flat Light theme, everything else on Fusion. pd = "phone default already applied" */
+const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?'light':'fusion',pd:true,finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
+  /* one-time move for phones whose save still holds the old default (Fusion): they get Light, and a later hand-picked Fusion sticks */
+  const mig=!!window.IS_PHONE&&r.pd!==true;if(mig&&(!THEMES.some(t=>t[0]===th)||th==='fusion'))U.theme='light';
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
   if(/^(auto|full|balanced|lite)$/.test(r.qm))U.qm=r.qm;
   /* older saves have no flag: anything other than the default 'full' must have been picked by hand */
@@ -2164,6 +2190,7 @@ const U={qm:'full',qmUser:false,fs:1,strip:true,theme:'fusion',finalOnly:false,s
   if(r.mode==='exam'||r.mode==='practice')U.mode=r.mode;
   if([0,10,20,40].includes(r.len))U.len=r.len;
   if(Number.isInteger(r.cfs)&&r.cfs>=0&&r.cfs<=5)U.cfs=r.cfs;if(typeof r.cwrap==='boolean')U.cwrap=r.cwrap;if(typeof r.finalOnly==='boolean')U.finalOnly=r.finalOnly;
+  if(mig)store.set('csq-ui',U);   /* saved after every field is read, so nothing is overwritten with defaults */
 })();
 const saveUI=()=>store.set('csq-ui',U);
 function applyUI(){
@@ -2788,7 +2815,7 @@ const ACT={
   missed:()=>begin(S.qs.filter((q,k)=>S.ans[k]!==q.a),'missed',S.lbl),
   more:rvMore,
   filter:v=>{S.filter=v;SFX.tap();$$('[data-act=filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#review').innerHTML=reviewList();rvWatch()},
-  lagyes:()=>{$$('.lagt').forEach(e=>e.remove());setTheme(LAGT);toast('Switched to Classic Indigo Slate')},lagno:()=>$$('.lagt').forEach(e=>e.remove()),sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{setTheme(v);const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5);themeMenu(false);$('#thm').focus()},
+  lagyes:()=>{$$('.lagt').forEach(e=>e.remove());setTheme(LAGT);toast('Switched to '+(THEMES.find(t=>t[0]===LAGT)||[])[1])},lagno:()=>$$('.lagt').forEach(e=>e.remove()),sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{setTheme(v);const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5);themeMenu(false);$('#thm').focus()},
   search:()=>{SFX.tap();openSearch()},star:toggleStar,stats:async()=>{SFX.tap();if(!await withData(0))return;S.view='stats';render();toTop()},
   dstar:async()=>{if(await withData(0))drill(starQs(),'star','Starred')},dwrong:async()=>{if(await withData(0))drill(wrongQs(),'wrong','Retry queue')},
   mfilter:v=>{S.mf=v;SFX.tap();$$('[data-act=mfilter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('.cells').innerHTML=mapCells()},
@@ -3224,15 +3251,16 @@ async function tune(force){if(U.qm!=='auto'||document.hidden)return;const c=stor
 /* watchdog: sustained long frames (thermal throttling, battery saver) step the quality down once */
 let JK=[],JD=0;const JT0=performance.now();
 /* lag hint: after repeated slow frames, offer the flat, opaque Classic Indigo Slate theme (once a day at most) */
-const LAGT='classic-indigo';let LK=[],LH=0;
-function lagHint(n){if(LH||U.theme===LAGT||!THEMES.some(t=>t[0]===LAGT))return;
+/* phones are offered Light, the same flat theme they start on; desktops get Classic Indigo. Nothing is offered when a flat theme is already on, since no lighter one exists */
+const LAGT=window.IS_PHONE?'light':'classic-indigo',LAGN=window.IS_PHONE?'Light':'Classic Indigo';let LK=[],LH=0;
+function lagHint(n){if(LH||FLAT.includes(U.theme)||!THEMES.some(t=>t[0]===LAGT))return;
   const z=store.get('csq-lagask');if(z&&Date.now()-z<864e5)return;
   LK=LK.filter(x=>n-x<10000);LK.push(n);if(LK.length<5)return;LH=1;store.set('csq-lagask',Date.now());
   setTimeout(showLag,3000)}
-function showLag(){if(U.theme===LAGT)return;
+function showLag(){if(FLAT.includes(U.theme))return;
   $$('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast lagt';d.setAttribute('role','status');
-  d.innerHTML='<span>The site seems to be lagging. Try the lightest theme.</span><button class="go" data-act="lagyes">Switch to Classic Indigo</button><button data-act="lagno" aria-label="Dismiss">Not now</button>';
-  document.body.append(d);setTimeout(()=>d.remove(),15000)}
+  d.innerHTML='<span>The site seems to be lagging. Try the lightest theme.</span><button class="go" data-act="lagyes">Switch to '+LAGN+'</button><button data-act="lagno" aria-label="Dismiss">Not now</button>';
+  document.body.append(d);setTimeout(()=>d.remove(),20000)}
 function jank(){const n=performance.now();if(n-JT0>=6000)lagHint(n);if(n-JT0<6000||JD||U.qm!=='auto')return;JK=JK.filter(x=>n-x<10000);JK.push(n);
   if(JK.length>=6){const i=TIERS.indexOf(tier());if(i>0){JD=1;const t=TIERS[i-1];store.set('csq-tier',{tier:t,ts:Date.now()});setTier(t);toast('Switched to smoother graphics (Settings → Graphics)')}}}
 try{if(PerformanceObserver.supportedEntryTypes&&PerformanceObserver.supportedEntryTypes.includes('long-animation-frame'))

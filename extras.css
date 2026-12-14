@@ -125,4 +125,26 @@ html.phone:not(.still) :is(.btn,.chip,.qt,.opt,.star,.qd,.card,.ringbtn,.flag,.c
 html.phone:not(.still) .btn.p{transition:transform .2s var(--ease,ease),background-color .2s var(--ease,ease),border-color .2s var(--ease,ease),opacity .25s var(--ease,ease),translate .3s var(--ease,ease)}
 
 /* containment */
-html.phone #app,html.phone pre.code{contain:layout style}
+/* pre.code holds the line-number counter (counter-reset:ln); "contain:style" on it scoped the counter and every line read 1 on phones */
+html.phone #app{contain:layout style}
+html.phone pre.code{contain:layout}
+
+/* Lag hint popup ("The site seems to be lagging…"): it reuses .toast, which is click-through (pointer-events:none)
+   and fades itself out after 2.4s. This popup has buttons and stays up for 20s, so it must take taps and stay visible.
+   Lives here (not app.css) because extras.css loads in both looks; app.css is switched off in Fusion. */
+.toast.lagt{
+  pointer-events:auto;animation:none;opacity:1;
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;
+  width:min(calc(100vw - 24px),520px);max-width:calc(100vw - 24px);box-sizing:border-box;
+  z-index:200;touch-action:manipulation;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 88px)
+}
+.toast.lagt span{flex:1 1 100%;text-align:center}
+.toast.lagt button{
+  pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  min-height:44px;padding:8px 16px;border-radius:12px;border:1px solid var(--line,var(--hair-s,currentColor));
+  background:var(--glass,var(--surface,transparent));color:var(--ink,inherit);font-family:inherit;font-weight:700;font-size:14px;line-height:1.2
+}
+.toast.lagt button.go{background:var(--acc,var(--accent,#6366f1));border-color:transparent;color:var(--on-acc,#fff)}
+html:not(.still) .toast.lagt{animation:lagin .3s ease-out}
+@keyframes lagin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
