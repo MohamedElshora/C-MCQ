@@ -14,6 +14,8 @@ function loadFonts(l){if(navigator.connection&&navigator.connection.saveData)ret
 loadFonts(document.documentElement.dataset.look==='fusion'?'fusion':'classic');
 /* topics and questions come from data/manifest.json + data/topics/*.json (see "data layer" below) */
 const TOPICS=['All Topics'];
+const AIS=new Set(),LECN={};   /* AIS: AI practice sets; LECN: lecture number shown for a topic id (defaults to the id) */
+const isAI=k=>AIS.has(k),lecNo=k=>LECN[k]||k;
 const TIDS=[0];   /* tab order, filled from the manifest */
 const VALID=t=>Number.isInteger(t)&&t>=1&&t<TOPICS.length&&!!TOPICS[t];
 const WS=s=>String(s).replace(/\s+/g,' ').trim();
@@ -65,7 +67,7 @@ const total=()=>M?M.totalQuestions:0;
 const countOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{count:0}).count:M.totalQuestions;
 const finOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{finals:0}).finals|0:M.topics.reduce((a,t)=>a+(t.finals|0),0);
 const cntF=k=>U.finalOnly?finOf(k):countOf(k);
-const LB=t=>t>=12?TOPICS[t]:'Lec '+t;
+const LB=t=>isAI(t)?TOPICS[t]:'Lec '+lecNo(t);
 const ICON={
   gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
   palette:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.9 1.8-1.9 0-1.2-1-1.5-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.600 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7.500" r="1"/><circle cx="15.5" cy="8" r="1"/>',
@@ -108,8 +110,8 @@ for(const k in ICON0)if(!ICON[k])ICON[k]=ICON0[k];
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const SRC_C={'Mid Term':['var(--ty)','🎓','Mid-term exam question'],'AI generated':['var(--accent)','✨','AI-generated practice question'],'Lecture':['var(--ok)','📚','From the lecture material']};
 const SRC=q=>(q.s||[]).map(x=>{const c=SRC_C[x]||['var(--warn)','📝','This question appeared in the '+x+' exam'];return `<span class="tag" style="--c:${c[0]}" title="${esc(c[2])}">${c[1]} ${esc(x)}</span>`}).join('');
-const GLYPH={0:'C#',1:'var x;',2:'(int)x',3:'if &amp;&amp; for',4:'int[,]',5:'"text"',6:'ref out',7:'{ get; }',9:'class',10:': base()',11:'override',12:'✳ AI',14:'✦ AI'};
-const DESC=k=>k>=12?'AI-written code &amp; theory (<span lang="ar">نظري</span>) practice on all lectures':k?esc(TOPICS[k]):'Every lecture + AI practice tabs combined';
+const GLYPH={0:'C#',1:'var x;',2:'(int)x',3:'if &amp;&amp; for',4:'int[,]',5:'"text"',6:'ref out',7:'{ get; }',9:'class',10:': base()',11:'override',13:'interface',12:'✳ AI',14:'✦ AI'};
+const DESC=k=>isAI(k)?'AI-written code &amp; theory (<span lang="ar">نظري</span>) practice on all lectures':k?esc(TOPICS[k]):'Every lecture + AI practice tabs combined';
 const NAME=k=>k?LB(k):'All Topics';
 /* recurring: identical question text (plus identical code) appearing more than once in the bank */
 const RKC=new WeakMap();const rk=q=>{let k=RKC.get(q);if(k===undefined){k=NORM(q.q)+'\u0001'+NORM(q.c||'');RKC.set(q,k)}return k};
@@ -539,8 +541,8 @@ function ixRows(b){
   const T=lecStats(),H=mastery().h;
   const row=k=>{const o=T[k],pc=o.n?Math.min(100,Math.round(o.s/o.n*100)):0,ac=o.a?Math.round(o.c/o.a*100):null,l=LB(k),h=H.find(x=>x.lbl===l||x.lbl===l+' drill'),
     last=h?new Date(h.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'}):null,dn=o.n&&o.s>=o.n;
-    return `<li class="lr${S.topic===k?' sel':''}${dn?' done':''}"><button class="card lx ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}"><span class="lnum">${k>=12?'AI':String(k).padStart(2,'0')}</span><span class="lbody"><strong dir="auto">${esc(TOPICS[k])}</strong><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="lm"><em class="fig">${o.s} / ${o.n}</em><span>${ac==null?'–':ac+'% accuracy'}</span><span>${last?'Last '+last:'Not attempted'}</span>${dn?'<span class="seal">✓ all seen</span>':''}<span class="lq">${cntF(k)} questions${b[k]!=null?' · Best '+(+b[k])+'%':''}</span></span></span><span class="lside" aria-hidden="true"><b class="pcn">${pc}<small>%</small></b></span></button>${o.n?`<button class="pr" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(l)}">Practise<span aria-hidden="true"> →</span></button>`:''}</li>`};
-  const L=TIDS.filter(k=>k&&k<12),A=TIDS.filter(k=>k>=12),g=(t,n)=>`<li class="grp"><h3>${t}</h3><span>${n}</span></li>`;
+    return `<li class="lr${S.topic===k?' sel':''}${dn?' done':''}"><button class="card lx ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}"><span class="lnum">${isAI(k)?'AI':String(lecNo(k)).padStart(2,'0')}</span><span class="lbody"><strong dir="auto">${esc(TOPICS[k])}</strong><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="lm"><em class="fig">${o.s} / ${o.n}</em><span>${ac==null?'–':ac+'% accuracy'}</span><span>${last?'Last '+last:'Not attempted'}</span>${dn?'<span class="seal">✓ all seen</span>':''}<span class="lq">${cntF(k)} questions${b[k]!=null?' · Best '+(+b[k])+'%':''}</span></span></span><span class="lside" aria-hidden="true"><b class="pcn">${pc}<small>%</small></b></span></button>${o.n?`<button class="pr" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(l)}">Practise<span aria-hidden="true"> →</span></button>`:''}</li>`};
+  const L=TIDS.filter(k=>k&&!isAI(k)),A=TIDS.filter(k=>isAI(k)),g=(t,n)=>`<li class="grp"><h3>${t}</h3><span>${n}</span></li>`;
   return g('Lectures',L.length)+L.map(row).join('')+(A.length?g('AI practice sets',A.length)+A.map(row).join(''):'');
 }
 /* update the setup panel in place so changes can animate */
@@ -604,7 +606,7 @@ function qCard(dir){
   const q=S.qs[S.i],a=S.ans[S.i],n=S.qs.length;
   return `<article class="glass qcard ${dir||''}${isStar(q)?' gold':''}${isLong(q)?' split':''}" id="qc">
     <svg class="orn" viewBox="0 0 240 140" aria-hidden="true"><circle cx="212" cy="8" r="96" fill="var(--orn)" opacity=".65"/><path d="M118-14A112 112 0 0 0 250 78" fill="none" stroke="var(--accent)" stroke-width="1.4" stroke-opacity=".45"/></svg>
-    <div class="meta"><span class="qidx">Question <b>${S.i+1}</b> of ${n}</span><span class="sp"></span><span class="tag" title="${esc(TOPICS[q.t])}">${q.t>=12?esc(TOPICS[q.t])+(q.l?`, Lec ${q.l}`:''):`Lec ${q.t}: ${esc(shortTitle(TOPICS[q.t]))}`}</span>${SRC(q)}${recB(q)}</div>
+    <div class="meta"><span class="qidx">Question <b>${S.i+1}</b> of ${n}</span><span class="sp"></span><span class="tag" title="${esc(TOPICS[q.t])}">${isAI(q.t)?esc(TOPICS[q.t])+(q.l?`, Lec ${q.l}`:''):`Lec ${lecNo(q.t)}: ${esc(shortTitle(TOPICS[q.t]))}`}</span>${SRC(q)}${recB(q)}</div>
     <h2 dir="auto">${esc(q.q)}</h2>
     <div class="qb2">${q.c?`<div class="qcode">${code(q.c)}</div>`:''}<div class="opts ${dir?'enter':''}">${q.o.map((o,k)=>`<button class="${optClass(k)}" style="--n:${k}" data-act="pick" data-v="${k}" aria-pressed="${a===k}" ${(a!==null&&!exam())||(S.cuts[S.i]||[]).includes(k)?'disabled':''}><span class="key">${L[k]}</span><span class="tx" dir="auto">${esc(o)}</span><span class="mk" aria-hidden="true">${mark(k)}</span></button>`).join('')}</div></div>
     <div id="fb">${feedback()}</div>
@@ -740,7 +742,7 @@ function resultView(){
     </div>
     <div class="acts"><button class="btn p" data-act="again">Retry this set</button>${w+sk?'<button class="btn" data-act="missed">Retry missed only</button><button class="btn" data-act="review">Review mistakes</button>':''}<button class="btn" data-act="home">New quiz</button></div>
   </section>
-  <section class="glass panel"><h3>Topic breakdown</h3>${Object.keys(by).map(t=>{const o=by[t],pc=Math.round(o.c/o.n*100);return `<div class="row" style="--c:var(${pc>=75?'--ok':pc>=50?'--warn':'--bad'})"><div><b dir="auto">${LB(+t)}${+t>=12?'':': '+esc(TOPICS[t])}</b><span>${o.c}/${o.n}, ${pc}%</span></div><div class="prog"><i data-w="${pc}"></i></div></div>`}).join('')}</section>
+  <section class="glass panel"><h3>Topic breakdown</h3>${Object.keys(by).sort((x,y)=>TIDS.indexOf(+x)-TIDS.indexOf(+y)).map(t=>{const o=by[t],pc=Math.round(o.c/o.n*100);return `<div class="row" style="--c:var(${pc>=75?'--ok':pc>=50?'--warn':'--bad'})"><div><b dir="auto">${LB(+t)}${isAI(+t)?'':': '+esc(TOPICS[t])}</b><span>${o.c}/${o.n}, ${pc}%</span></div><div class="prog"><i data-w="${pc}"></i></div></div>`}).join('')}</section>
   <section class="glass panel"><div class="rh"><h3>Review answers</h3>${seg('filter',RFL(),S.filter,'Filter answers','wrap')}</div><div id="review">${reviewList()}</div></section>
   </div>`;
 }
@@ -889,7 +891,7 @@ function statsView(){
   const m=mastery(),n=total(),p=Math.round(m.got/Math.max(1,n)*100),acc=m.a?Math.round(m.c/m.a*100):0,b=best(),sw=starQs().length,ww=wrongQs().length;
   const stat=(v,l,cl)=>`<div class="stat" style="--c:var(${cl})"><b>${v}</b>${l}</div>`;
   const rows=TIDS.filter(k=>k).map(k=>{const o=m.T[k]||{n:0,a:0,c:0,s:0},ac=o.a?Math.round(o.c/o.a*100):0;
-    return `<div class="row" style="--c:var(${!o.a?'--mut':ac>=75?'--ok':ac>=50?'--warn':'--bad'})"><div><b dir="auto">${LB(k)}${k>=12?'':': '+esc(TOPICS[k])}</b><span>${o.a?ac+'% accuracy':'Not started'}</span></div><div class="prog"><i class="shim" data-w="${ac}"></i></div><div class="mm"><span>${o.a} attempts</span><span>${o.s}/${o.n} seen</span><span>${b[k]!=null?'Best '+(+b[k])+'%':'No best yet'}</span>${o.n?`<button class="lk" data-act="dlec" data-v="${k}">Drill</button>`:''}</div></div>`}).join('');
+    return `<div class="row" style="--c:var(${!o.a?'--mut':ac>=75?'--ok':ac>=50?'--warn':'--bad'})"><div><b dir="auto">${LB(k)}${isAI(k)?'':': '+esc(TOPICS[k])}</b><span>${o.a?ac+'% accuracy':'Not started'}</span></div><div class="prog"><i class="shim" data-w="${ac}"></i></div><div class="mm"><span>${o.a} attempts</span><span>${o.s}/${o.n} seen</span><span>${b[k]!=null?'Best '+(+b[k])+'%':'No best yet'}</span>${o.n?`<button class="lk" data-act="dlec" data-v="${k}">Drill</button>`:''}</div></div>`}).join('');
   const hist=m.h.slice(0,8).map(x=>{const pp=x.p|0;return `<li class="hs" style="--c:var(${pp>=75?'--ok':pp>=50?'--warn':'--bad'})"><span class="hd">${new Date(x.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span><span class="hl" dir="auto">${esc(String(x.lbl))}<small>${x.mode==='exam'?'Exam':'Practice'}, ${fmt(x.el|0)}</small></span><span class="hp">${x.c|0}/${x.n|0}<b>${pp}%</b></span></li>`}).join('');
   return `<div class="view results">
   <div><button class="btn sm bk" data-act="home">${icon('chev')}Back</button></div>
@@ -916,7 +918,7 @@ async function openSearch(){
   const where=q=>{if(!rx)return'';const j=q.o.findIndex(o=>rx.test(o));if(j>-1)return `<span class="st2" dir="auto"><em>Option ${L[j]}</em>${sn(q.o[j])}</span>`;if(q.c&&rx.test(q.c))return `<span class="st2"><em>Code</em>${sn(q.c)}</span>`;if(q.e&&rx.test(q.e))return `<span class="st2" dir="auto"><em>Explanation</em>${sn(q.e)}</span>`;return''};
   const draw=()=>{
     const n=nshow(),cnt={};HL.forEach(h=>{const t=Q[h.i].t;cnt[t]=(cnt[t]||0)+1});let out='',last=null;
-    HL.slice(0,n).forEach((h,j)=>{const q=Q[h.i];if(q.t!==last){last=q.t;out+=`<div class="sg" role="presentation"><span dir="auto">${esc(LB(q.t))}${q.t>=12?'':' · '+esc(shortTitle(TOPICS[q.t]))}</span><span>${cnt[q.t]}</span></div>`}
+    HL.slice(0,n).forEach((h,j)=>{const q=Q[h.i];if(q.t!==last){last=q.t;out+=`<div class="sg" role="presentation"><span dir="auto">${esc(LB(q.t))}${isAI(q.t)?'':' · '+esc(shortTitle(TOPICS[q.t]))}</span><span>${cnt[q.t]}</span></div>`}
       out+=`<button class="sr${j===sel?' on':''}" role="option" id="so${j}" aria-selected="${j===sel}" data-hit="${j}" tabindex="-1"><span class="st1" dir="auto">${isStar(q)?'<span class="gs">★</span> ':''}${sn(q.q)}</span>${where(q)}</button>`});
     box.innerHTML=out||(rx?`<div class="sxe">Nothing found for “${esc(raw)}”.</div>`:'<div class="sxe">Type to search. Try “override”, “ref” or “jagged”.</div>');
     const gr=Object.keys(cnt).length;
@@ -978,7 +980,7 @@ function syncHud(){
 const weakList=m=>TIDS.filter(k=>k&&m.T[k]&&m.T[k].a>0).map(k=>({k,a:m.T[k].a,ac:Math.round(m.T[k].c/m.T[k].a*100)})).sort((x,y)=>x.ac-y.ac||y.a-x.a);
 function weakSec(m){
   const w=weakList(m).slice(0,3);
-  return `<section class="glass panel"><div class="rh"><h3>Weakest lectures</h3><button class="btn p sm" data-act="dweak" ${w.length?'':'disabled'}>Drill my weakest lecture</button></div>${w.length?`<ol class="wk">${w.map((x,j)=>`<li style="--c:var(${x.ac>=75?'--ok':x.ac>=50?'--warn':'--bad'})"><span class="wn">${j+1}</span><span class="wl" dir="auto"><b>${esc(LB(x.k))}</b><small>${x.k>=12?'AI practice':esc(TOPICS[x.k])}</small></span><span class="wp"><b>${x.ac}%</b>${x.a} attempts</span><button class="btn sm" data-act="dlec" data-v="${x.k}">Drill</button></li>`).join('')}</ol>`:'<p class="empty">Finish a quiz to see which lectures need work.</p>'}</section>`;
+  return `<section class="glass panel"><div class="rh"><h3>Weakest lectures</h3><button class="btn p sm" data-act="dweak" ${w.length?'':'disabled'}>Drill my weakest lecture</button></div>${w.length?`<ol class="wk">${w.map((x,j)=>`<li style="--c:var(${x.ac>=75?'--ok':x.ac>=50?'--warn':'--bad'})"><span class="wn">${j+1}</span><span class="wl" dir="auto"><b>${esc(LB(x.k))}</b><small>${isAI(x.k)?'AI practice':esc(TOPICS[x.k])}</small></span><span class="wp"><b>${x.ac}%</b>${x.a} attempts</span><button class="btn sm" data-act="dlec" data-v="${x.k}">Drill</button></li>`).join('')}</ol>`:'<p class="empty">Finish a quiz to see which lectures need work.</p>'}</section>`;
 }
 const cvSync=()=>{const e=$('.cvb');if(!e)return;e.style.setProperty('--cvs',CS[U.cfs]+'px');const f=$('#cfv');if(f)f.textContent=CS[U.cfs]+'px';$$('[data-act=cfs]').forEach(b=>b.disabled=(+b.dataset.v<0&&U.cfs<=0)||(+b.dataset.v>0&&U.cfs>=CS.length-1))};
 function openCode(c){
@@ -1289,7 +1291,7 @@ async function boot(){
     app.innerHTML=`<p style="padding:32px 8px;text-align:center">${location.protocol==='file:'?'This copy needs a web server. To open the quiz straight from disk, use dist/cs-quiz-offline.html.':'Could not load the question bank. <button class="btn p sm" onclick="location.reload()">Retry</button>'}</p>`;
     return;
   }
-  for(const t of M.topics){TOPICS[t.id]=t.title;TIDS.push(t.id)}
+  for(const t of M.topics){TOPICS[t.id]=t.title;TIDS.push(t.id);if(t.ai)AIS.add(t.id);if(t.lec)LECN[t.id]=t.lec}
   loadPrefs();applyUI();render();odoAll();playIntro(false);afterIntro(()=>startTour(false));
   restore().catch(e=>{console.error(e);toast('Could not load your saved progress. Reload to try again.')});
   if(S.topic)prefetch(S.topic);
