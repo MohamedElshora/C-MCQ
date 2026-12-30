@@ -5,6 +5,7 @@ dist/cs-quiz-offline.html that works from file:// (USB, Downloads).
 
 Usage: python3 scripts/build_offline.py
 """
+import base64
 import json
 import re
 from pathlib import Path
@@ -24,6 +25,9 @@ def main():
     html, css, js = read("index.html"), read("app.css"), read("app.js")
     fcss = read("fusion.css")
     xcss = read("extras.css")
+    rcss = re.sub(r'url\("(fonts/[^"]+\.woff2)"\)',
+                  lambda m: 'url("data:font/woff2;base64,' + base64.b64encode((ROOT / m[1]).read_bytes()).decode() + '")',
+                  read("refine.css"))
     manifest = json.loads(read("data/manifest.json"))
     topics = {str(t["id"]): json.loads(read(t["file"])) for t in manifest["topics"]}
     # "<\/" is the same JSON string, but cannot close the surrounding <script>
@@ -37,6 +41,8 @@ def main():
     # Fusion look: its sheet stays switched off (media="not all") until that theme is picked
     html = sub_once(r'<link id="cssfx"[^>]*>', f'<style id="cssfx" media="not all">{fcss}</style>', html)
     html = sub_once(r'<link id="extras"[^>]*>', f'<style id="extras">{xcss}</style>', html)
+    html = sub_once(r'<link rel="stylesheet" href="refine\.css[^>]*>', f'<style id="refine">{rcss}</style>', html)
+    html = re.sub(r'<link rel="preload"[^>]*>\n?', "", html)
     # the offline file has no server, so no manifest / service worker / icon links
     html = re.sub(r'<link rel="(?:manifest|apple-touch-icon|icon)"[^>]*>\n?', "", html)
     html = sub_once(r'<script src="app\.js[^"]*" defer></script>\n?', "", html)

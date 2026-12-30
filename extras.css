@@ -13,7 +13,7 @@ html.theme-switching *,html.theme-switching *::before,html.theme-switching *::af
 
 /* Performance warning: pure CSS, driven by html[data-theme] */
 .theme-perf-warn{display:none;align-items:flex-start;gap:.5rem;margin-top:.75rem;padding:.65rem .85rem;border-radius:.75rem;font-size:.75rem;line-height:1.45;color:#fde68a;background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.35)}
-:root:not([data-theme="classic-indigo"]):not([data-theme="light"]):not([data-theme="dark"]):not([data-theme="amoled"]) .theme-perf-warn{display:flex}
+:root:not([data-theme="light"]):not([data-theme="dark"]):not([data-theme="amoled"]) .theme-perf-warn{display:flex}
 html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,158,11,.16)}
 
 /* Install + danger zone */
@@ -26,15 +26,15 @@ html[data-theme="daylight"] .theme-perf-warn{color:#7a4a00;background:rgba(245,1
 
 /* First-visit tutorial: one spotlight element, one card; GPU-friendly transform/size transitions only */
 #tour-layer{position:fixed;inset:0;z-index:70;pointer-events:auto;touch-action:none;overscroll-behavior:contain;font-size:calc(14px*var(--fs,1))}
-#tour-spotlight{position:fixed;top:0;left:0;border-radius:.9em;box-shadow:0 0 0 9999px rgba(2,6,23,.78),0 0 0 2px #818cf8,0 0 24px rgba(99,102,241,.45);pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1),width .22s ease,height .22s ease;will-change:transform,width,height}
-#tour-card{position:fixed;top:0;left:0;width:min(21em,calc(100vw - 16px));box-sizing:border-box;border-radius:1em;padding:1em 1.15em;background:var(--solid,#171a42);color:var(--ink,#f3f4ff);border:1px solid rgba(129,140,248,.45);box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
+#tour-spotlight{position:fixed;top:0;left:0;border-radius:.9em;box-shadow:0 0 0 9999px rgba(2,6,23,.78),0 0 0 2px #7d9dbd,0 0 24px rgba(107,140,174,.45);pointer-events:none;transition:transform .22s cubic-bezier(.22,1,.36,1),width .22s ease,height .22s ease;will-change:transform,width,height}
+#tour-card{position:fixed;top:0;left:0;width:min(21em,calc(100vw - 16px));box-sizing:border-box;border-radius:1em;padding:1em 1.15em;background:var(--solid,#171a42);color:var(--ink,#f3f4ff);border:1px solid rgba(125,157,189,.45);box-shadow:0 18px 40px rgba(0,0,0,.55);transition:transform .22s cubic-bezier(.22,1,.36,1);will-change:transform}
 #tour-card h3{font-size:1.1em;margin:.15em 0 .35em}
 #tour-card p{font-size:.95em;line-height:1.5;color:var(--mut,#aeb3d9)}
-#tour-card .tc-n{font-size:.8em;font-weight:700;color:#818cf8}
+#tour-card .tc-n{font-size:.8em;font-weight:700;color:#7d9dbd}
 #tour-card .tc-a{display:flex;align-items:center;gap:.5em;margin-top:.9em}
 #tour-card .tc-a .sp{flex:1}
 #tour-card .btn{min-height:2.4em;padding:.4em .9em;font-size:.95em}
-#tour-arrow{position:absolute;width:1.5rem;height:1.5rem;color:#818cf8;pointer-events:none}
+#tour-arrow{position:absolute;width:1.5rem;height:1.5rem;color:#7d9dbd;pointer-events:none}
 html.still #tour-spotlight,html.still #tour-card{transition:none}
 
 /* Fusion toggles: the knob used a translucent glass colour and vanished into the accent track */
@@ -47,17 +47,17 @@ html[data-look=fusion] .sw input:checked{background:var(--accent);border-color:v
 html[data-theme=daylight] #tour-card .tc-warn,html[data-theme=light] #tour-card .tc-warn{color:#7a4a00}
 /* tutorial buttons: no Fusion "magnetic" translate (it displaced the button and its focus ring) */
 #tour-card .btn,#tour-card .btn.p{translate:none!important;--tx:0px;--ty:0px}
-#tour-card .btn:focus-visible{outline:none!important;animation:none!important;box-shadow:0 0 0 2px #818cf8}
+#tour-card .btn:focus-visible{outline:none!important;animation:none!important;box-shadow:0 0 0 2px #7d9dbd}
 /* Fusion's JS focus ring does not follow the moving tutorial card and was left floating; the card uses its own focus style */
 body:has(#tour-layer) #fring{display:none!important}
 
-/* ---- Flat themes: Light, Dark, AMOLED (same flat, opaque, no-blur treatment as Classic Indigo Slate) ---- */
+/* ---- Flat themes: Light, Dark, AMOLED (same flat, opaque, no-blur treatment) ---- */
 html[data-theme=light]{--bg:#f4f6fb;--b1:#f4f6fb;--b2:#f4f6fb;--b3:#f4f6fb;--ink:#0f172a;--mut:#55607a;--acc:#4f46e5;--acc2:#4f46e5;--on-acc:#fff;--glass:#fff;--glass2:#fff;--line:#dfe4ee;--shine:transparent;--shadow:0 8px 24px rgba(15,23,42,.08);--solid:#fff;--code:#f1f4fb;--ok:#067a53;--bad:#c4224a;--warn:#955a00;--t-k:#3b36c4;--t-s:#087252;--t-c:#6a7095;--t-n:#9a5300;--blob:0;color-scheme:light;
  --f-card:#fff;--f-cardb:#dfe4ee;--f-opt:#fff;--f-optb:#d5dbe8;--f-hov:#f1f4fb;--f-hovb:#aab4cc;--f-key:#e6eaf3;--f-keyc:#1e293b;--f-btn:#fff;--f-btnb:#cfd6e4;--f-okbg:#e7f8f0;--f-okb:#067a53;--f-badbg:#fdecef;--f-badb:#c4224a;--f-acc:#4f46e5;--f-accb:#6366f1;--f-acch:#4338ca;--f-glow:0 4px 14px rgba(79,70,229,.3);--f-okkey:#067a53;--f-badkey:#c4224a;--f-keyon:#fff}
 html[data-theme=dark]{--bg:#16181d;--b1:#16181d;--b2:#16181d;--b3:#16181d;--ink:#e8eaed;--mut:#9aa0a6;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#1e2127;--glass2:#1e2127;--line:#2b2f36;--shine:transparent;--shadow:0 8px 24px rgba(0,0,0,.35);--solid:#1e2127;--code:#101215;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#7d8590;--t-n:#fbbf24;--blob:0;color-scheme:dark;
- --f-card:#1e2127;--f-cardb:#2b2f36;--f-opt:#1a1d22;--f-optb:#2b2f36;--f-hov:#22262c;--f-hovb:#3a3f47;--f-key:#30343b;--f-keyc:#e8eaed;--f-btn:#262a31;--f-btnb:#343942;--f-okbg:#14281f;--f-okb:#34d399;--f-badbg:#2c1a1f;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#818cf8;--f-acch:#4f46e5;--f-glow:0 0 16px rgba(99,102,241,.4);--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
+ --f-card:#1e2127;--f-cardb:#2b2f36;--f-opt:#1a1d22;--f-optb:#2b2f36;--f-hov:#22262c;--f-hovb:#3a3f47;--f-key:#30343b;--f-keyc:#e8eaed;--f-btn:#262a31;--f-btnb:#343942;--f-okbg:#14281f;--f-okb:#34d399;--f-badbg:#2c1a1f;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#7d9dbd;--f-acch:#4f46e5;--f-glow:0 0 16px rgba(107,140,174,.4);--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
 html[data-theme=amoled]{--bg:#000;--b1:#000;--b2:#000;--b3:#000;--ink:#ececec;--mut:#8a8a8a;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#0a0a0a;--glass2:#0a0a0a;--line:#1c1c1c;--shine:transparent;--shadow:none;--solid:#0a0a0a;--code:#050505;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#707070;--t-n:#fbbf24;--blob:0;color-scheme:dark;
- --f-card:#0a0a0a;--f-cardb:#1c1c1c;--f-opt:#000;--f-optb:#222;--f-hov:#0f0f0f;--f-hovb:#333;--f-key:#1a1a1a;--f-keyc:#e5e5e5;--f-btn:#111;--f-btnb:#262626;--f-okbg:#03150f;--f-okb:#34d399;--f-badbg:#1a070c;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#818cf8;--f-acch:#4f46e5;--f-glow:none;--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
+ --f-card:#0a0a0a;--f-cardb:#1c1c1c;--f-opt:#000;--f-optb:#222;--f-hov:#0f0f0f;--f-hovb:#333;--f-key:#1a1a1a;--f-keyc:#e5e5e5;--f-btn:#111;--f-btnb:#262626;--f-okbg:#03150f;--f-okb:#34d399;--f-badbg:#1a070c;--f-badb:#fb7185;--f-acc:#6366f1;--f-accb:#7d9dbd;--f-acch:#4f46e5;--f-glow:none;--f-okkey:#34d399;--f-badkey:#fb7185;--f-keyon:#fff}
 html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .bg{display:none}
 html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *::before,html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html:is([data-theme=light],[data-theme=dark],[data-theme=amoled]) .opt{background:var(--f-opt);border-color:var(--f-optb);border-radius:14px}
@@ -108,15 +108,13 @@ html.phone:not(.lite) .bg.cv canvas.bgc{display:block}
 /* optical faux-glass: rim colours per theme (flat themes are already opaque and stay as they are) */
 html.phone{--rim-t:rgba(255,255,255,.20);--rim-l:rgba(255,255,255,.13);--catch:rgba(255,255,255,.12)}
 html.phone[data-theme=fusion]{--rim-t:rgba(244,114,182,.30);--rim-l:rgba(165,160,255,.20);--catch:rgba(244,114,182,.16)}
-html.phone[data-theme=aurora]{--rim-t:rgba(192,132,252,.30);--rim-l:rgba(132,137,255,.20);--catch:rgba(192,132,252,.16)}
-html.phone[data-theme=ocean]{--rim-t:rgba(56,189,248,.30);--rim-l:rgba(45,212,191,.18);--catch:rgba(56,189,248,.16)}
 html.phone[data-theme=midnight]{--rim-t:rgba(255,255,255,.16);--rim-l:rgba(255,255,255,.09);--catch:rgba(255,255,255,.10)}
 html.phone[data-theme=daylight]{--rim-t:rgba(255,255,255,.95);--rim-l:rgba(255,255,255,.80);--catch:rgba(255,255,255,.90)}
-html.phone:not(.lite):is([data-theme=fusion],[data-theme=aurora],[data-theme=ocean],[data-theme=midnight],[data-theme=daylight]) :is(.glass:not(.launch),.qcard,.qt,.anchor){
+html.phone:not(.lite):is([data-theme=fusion],[data-theme=midnight],[data-theme=daylight]) :is(.glass:not(.launch),.qcard,.qt,.anchor){
   border-top-color:var(--rim-t);border-left-color:var(--rim-l);
   box-shadow:inset 0 1px 0 var(--catch),var(--shadow,var(--sh-md))}
 
-html.phone[data-look=classic]:not(.lite):is([data-theme=aurora],[data-theme=ocean],[data-theme=midnight],[data-theme=daylight]) .launch.glass{
+html.phone[data-look=classic]:not(.lite):is([data-theme=midnight],[data-theme=daylight]) .launch.glass{
   border-top-color:var(--rim-t);border-left-color:var(--rim-l);
   box-shadow:inset 0 1px 0 var(--catch),var(--shadow,var(--sh-md))}
 
@@ -148,3 +146,20 @@ html.phone pre.code{contain:layout}
 .toast.lagt button.go{background:var(--acc,var(--accent,#6366f1));border-color:transparent;color:var(--on-acc,#fff)}
 html:not(.still) .toast.lagt{animation:lagin .3s ease-out}
 @keyframes lagin{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ---------- Visual Studio code view (Dark; Light for the light themes) ---------- */
+html pre.code{--vs-ink:#dcdcdc;--vs-num:#2b91af;--vs-k:#569cd6;--vs-f:#d8a0df;--vs-y:#4ec9b0;--vs-i:#b8d7a3;--vs-m:#dcdcaa;--vs-v:#9cdcfe;--vs-s:#d69d85;--vs-n:#b5cea8;--vs-c:#57a64a;--vs-p:#9b9b9b;
+  color:var(--vs-ink);counter-reset:ln;font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;font-variant-ligatures:none;tab-size:4}
+html[data-theme=light] pre.code,html[data-theme=daylight] pre.code{--vs-ink:#000;--vs-num:#2b91af;--vs-k:#0000ff;--vs-f:#8f08c4;--vs-y:#2b91af;--vs-i:#2b91af;--vs-m:#74531f;--vs-v:#1f377f;--vs-s:#a31515;--vs-n:#000;--vs-c:#008000;--vs-p:#808080}
+html pre.code .t-k{color:var(--vs-k);font-weight:400}
+html pre.code .t-f{color:var(--vs-f)}
+html pre.code .t-y{color:var(--vs-y)}
+html pre.code .t-i{color:var(--vs-i)}
+html pre.code .t-m{color:var(--vs-m)}
+html pre.code .t-v{color:var(--vs-v)}
+html pre.code .t-d{color:var(--vs-ink)}
+html pre.code .t-s{color:var(--vs-s)}
+html pre.code .t-n{color:var(--vs-n)}
+html pre.code .t-c{color:var(--vs-c);font-style:normal}
+html pre.code .t-p{color:var(--vs-p)}
+html pre.code .cl::before{color:var(--vs-num);opacity:1}

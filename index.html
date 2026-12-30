@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="classic-indigo" data-look="classic">
+<html lang="en" data-theme="dark" data-look="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -12,6 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>C# MCQ Quiz</title>
+<link rel="preload" href="fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* graphics tier and saved theme, applied before first paint (GPU detection runs later, in app.js) */
@@ -19,31 +20,29 @@
 window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{if(window.IS_PHONE)document.documentElement.classList.add('phone')}catch(e){}
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
+r.theme={aurora:'midnight',ocean:'midnight','classic-indigo':'dark'}[r.theme]||r.theme;
 var fz=[.9,1,1.12,1.25,1.4][r.fs];if(fz)d.style.setProperty('--fs',fz);
-if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(classic-indigo|light|dark|amoled)$/.test(r.theme))T='high';else if(r.qm==='balanced')T='balanced';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
+if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(light|dark|amoled)$/.test(r.theme))T='high';else if(r.qm==='balanced')T='balanced';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
-if(window.IS_PHONE&&/^(aurora|ocean|midnight|daylight)$/.test(r.theme||'')&&!(typeof r.qmUser==='boolean'?r.qmUser:(r.qm&&r.qm!=='full')))T='balanced';
+if(window.IS_PHONE&&/^(midnight|daylight)$/.test(r.theme||'')&&!(typeof r.qmUser==='boolean'?r.qmUser:(r.qm&&r.qm!=='full')))T='balanced';
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
 /* phones default to the flat Light theme (fastest). Saves from before this rule (pd flag missing) that still hold the old default, Fusion, move to Light once */
-var th=window.IS_PHONE?((r.pd!==true&&(!r.theme||r.theme==='fusion'))?'light':(r.theme||'light')):(r.theme||'fusion');if(/^(aurora|ocean|midnight|daylight|classic-indigo|light|dark|amoled)$/.test(th))d.dataset.theme=th;
-else if(th==='fusion'){d.dataset.theme='fusion';d.dataset.look='fusion';d.style.background='#0b0d24';
+var th=window.IS_PHONE?((r.pd!==true&&(!r.theme||r.theme==='fusion'))?'light':(r.theme||'light')):(r.theme||'fusion');if(/^(midnight|daylight|light|dark|amoled)$/.test(th))d.dataset.theme=th;
+else if(th==='fusion'||th==='fusion-dark'){var bg=th==='fusion'?'#ebeef2':'#000';d.dataset.theme='fusion';d.dataset.look='fusion';if(th==='fusion-dark')d.dataset.tone='dark';d.style.background=bg;
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
- var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#0b0d24'}})()}catch(e){}</script>
+ var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg}})()}catch(e){}</script>
 <style id="css-crit">
-@font-face{font-family:"Manrope Fallback";src:local("Arial");size-adjust:103%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
-:root{--bg:#0c0e2b;--b1:#5b5ff5;--b2:#b255e8;--b3:#1fb6c9;--ink:#f3f4ff;--mut:#aeb3d9;--acc:#8489ff;--acc2:#c084fc;--on-acc:#0b0c22;--glass:rgba(255,255,255,.065);--glass2:rgba(255,255,255,.05);--line:rgba(255,255,255,.13);--shine:rgba(255,255,255,.2);--solid:#171a42;--code:rgba(5,6,22,.62);--shadow:0 18px 50px rgba(2,3,18,.38);--ok:#4ee6ac;--bad:#ff7d93;--warn:#ffc861;--t-k:#a9b0ff;--t-s:#79edbd;--t-c:#858bb5;--t-n:#ffcb6b;--blob:.55;color-scheme:dark}
-[data-theme=ocean]{--bg:#031b27;--b1:#0e8fb3;--b2:#2456d6;--b3:#12b89a;--ink:#eefcff;--mut:#9fc5d1;--acc:#3fd7ea;--acc2:#6ea8ff;--on-acc:#02222b;--solid:#0a2d3c;--code:rgba(0,13,20,.64);--t-k:#8fd4ff;--t-c:#6f98a6}
+:root{--bg:#0c0e2b;--b1:#4f739b;--b2:#6f9fa8;--b3:#1fb6c9;--ink:#f3f4ff;--mut:#aeb3d9;--acc:#8aa9c9;--acc2:#9cc3c4;--on-acc:#0b0c22;--glass:rgba(255,255,255,.065);--glass2:rgba(255,255,255,.05);--line:rgba(255,255,255,.13);--shine:rgba(255,255,255,.2);--solid:#171a42;--code:rgba(5,6,22,.62);--shadow:0 18px 50px rgba(2,3,18,.38);--ok:#4ee6ac;--bad:#ff7d93;--warn:#ffc861;--t-k:#a9b0ff;--t-s:#79edbd;--t-c:#858bb5;--t-n:#ffcb6b;--blob:.55;color-scheme:dark}
 [data-theme=midnight]{--bg:#000;--b1:#2b2f55;--b2:#1c3b4a;--b3:#33214a;--ink:#f5f6fa;--mut:#a3a7b8;--acc:#dfe3ff;--acc2:#9aa6ff;--on-acc:#05060f;--solid:#101116;--code:rgba(14,15,21,.85);--blob:.4}
 [data-theme=daylight]{--bg:#e8ecfb;--b1:#9aa4ff;--b2:#f2a7d8;--b3:#8fdcf0;--ink:#171a38;--mut:#50567e;--acc:#4a4fdc;--acc2:#8a3fd0;--on-acc:#fff;--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.55);--line:rgba(40,45,110,.14);--shine:rgba(255,255,255,.95);--solid:#fbfcff;--code:rgba(255,255,255,.72);--shadow:0 16px 44px rgba(60,70,150,.14);--ok:#067a53;--bad:#c4224a;--warn:#955a00;--t-k:#3b36c4;--t-s:#087252;--t-c:#6a7095;--t-n:#9a5300;--blob:.7;color-scheme:light}
-[data-theme=classic-indigo]{--bg:#0f172a;--b1:#0f172a;--b2:#0f172a;--b3:#0f172a;--ink:#f1f5f9;--mut:#8b9ab3;--acc:#6366f1;--acc2:#6366f1;--on-acc:#fff;--glass:#162036;--glass2:#162036;--line:#27324a;--shine:transparent;--shadow:0 8px 24px rgba(0,0,0,.35);--solid:#1a2438;--code:#0b1220;--ok:#34d399;--bad:#fb7185;--warn:#fbbf24;--t-k:#a5b4fc;--t-s:#6ee7b7;--t-c:#64748b;--t-n:#fbbf24;--blob:0}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallback",Cairo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Space Grotesk",Cairo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1160px;margin:0 auto;padding:14px 16px 60px}
 .bar{position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px}
 .brand{display:flex;align-items:center;gap:11px;background:none;border:0;text-align:left;min-width:0}
-.logo{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:800 16px Sora,sans-serif;color:var(--on-acc);background:linear-gradient(135deg,var(--acc),var(--acc2))}
-.brand b{display:block;font:700 16px/1.25 Sora,sans-serif}
+.logo{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:800 16px "Space Grotesk",sans-serif;color:var(--on-acc);background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.brand b{display:block;font:700 16px/1.25 "Space Grotesk",sans-serif}
 .brand>i{display:none}
 .brand small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .sp{flex:1}
@@ -58,7 +57,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .wrap{padding-left:11px;padding-right:11px}
 .topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }
-:root{--accent:var(--acc);--accent-h:var(--acc2);--gold:var(--warn);--ink-2:var(--ink);--ink-3:var(--mut);--canvas:var(--bg);--surface:var(--glass);--surface-2:var(--code);--stack:var(--glass);--hover:var(--line);--hair:var(--line);--hair-s:var(--line);--soft:color-mix(in srgb,var(--acc) 18%,transparent);--ring:color-mix(in srgb,var(--acc) 50%,transparent);--on:var(--on-acc);--ty:var(--b3);--code-bg:var(--code);--code-ink:var(--ink);--code-ln:var(--mut);--orn:transparent;--sheen:var(--glass);--serif:Sora,Cairo,system-ui,sans-serif;--sans:Manrope,"Manrope Fallback",Cairo,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--t:.2s ease;--ease:cubic-bezier(.2,.8,.2,1);--sh-xs:none;--sh-sm:0 8px 22px rgba(2,3,18,.22);--sh-md:var(--shadow);--sh-pop:var(--shadow)}
+:root{--accent:var(--acc);--accent-h:var(--acc2);--gold:var(--warn);--ink-2:var(--ink);--ink-3:var(--mut);--canvas:var(--bg);--surface:var(--glass);--surface-2:var(--code);--stack:var(--glass);--hover:var(--line);--hair:var(--line);--hair-s:var(--line);--soft:color-mix(in srgb,var(--acc) 18%,transparent);--ring:color-mix(in srgb,var(--acc) 50%,transparent);--on:var(--on-acc);--ty:var(--b3);--code-bg:var(--code);--code-ink:var(--ink);--code-ln:var(--mut);--orn:transparent;--sheen:var(--glass);--serif:"Space Grotesk",Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Space Grotesk",Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--t:.2s ease;--ease:cubic-bezier(.2,.8,.2,1);--sh-xs:none;--sh-sm:0 8px 22px rgba(2,3,18,.22);--sh-md:var(--shadow);--sh-pop:var(--shadow)}
 .bar{background:linear-gradient(155deg,var(--glass),var(--glass2));border:1px solid var(--line);box-shadow:var(--shadow),inset 0 1px 0 var(--shine)}
 .credit{margin-top:28px}
 @media(max-width:600px){
@@ -69,11 +68,12 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
 .credit b{color:var(--ink);font-weight:700}
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
-<link id="cssfx" rel="stylesheet" href="fusion.css?v=5" media="not all">
-<link id="extras" rel="stylesheet" href="extras.css?v=16">
-<link id="appcss" rel="stylesheet" href="app.css?v=12" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
-<noscript><link rel="stylesheet" href="app.css?v=12"></noscript>
-<script src="app.js?v=27" defer></script>
+<link id="cssfx" rel="stylesheet" href="fusion.css?v=9" media="not all">
+<link id="extras" rel="stylesheet" href="extras.css?v=21">
+<link id="appcss" rel="stylesheet" href="app.css?v=16" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
+<noscript><link rel="stylesheet" href="app.css?v=16"></noscript>
+<link rel="stylesheet" href="refine.css?v=11">
+<script src="app.js?v=40" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -89,7 +89,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 Manrope,"Manrope Fallba
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"><div class="home" aria-busy="true" aria-label="Loading"><div class="topics"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261214-a</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261230-i</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>

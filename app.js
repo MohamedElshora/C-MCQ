@@ -4,17 +4,16 @@ window.csqGPU=function(){if(window.csqGPU.v!=null)return window.csqGPU.v;var v=0
  if(/swiftshader|llvmpipe|softpipe|software|basic render/.test(r))v=2;
  else if(/mali-[2-4]\d\d|mali-t[6-8]|adreno[^\d]*(?:[2-4]\d\d|50\d)|powervr|sgx|vivante|videocore|intel.*gma|geforce [2-9]\d{2}m?\b|radeon hd [2-6]\d{3}/.test(r)||(h&&(!h[1]||(h[1].length===4&&+h[1]<5000))))v=1;
  var l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}catch(e){}return window.csqGPU.v=v};
-/* web fonts: Latin first, then an Arabic subset. The Fusion look adds Fraunces */
-const FONTS={classic:"https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Sora:wght@600..800&display=swap",
- fusion:"https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=JetBrains+Mono:wght@400..700&family=Manrope:wght@400..800&family=Sora:wght@600..800&display=swap"};
+/* Latin fonts are self-hosted (refine.css); only the Arabic subset comes from the web */
 const FONT_AR="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C2%B7%C3%97%D8%A3%D8%A4%D8%A5%D8%A6%D8%A7%D8%A8%D8%A9%D8%AA%D8%AC%D8%AD%D8%AE%D8%B1%D8%B2%D8%B3%D8%B4%D8%B5%D8%B6%D8%B7%D8%B8%D9%83%D9%84%D9%85%D9%86%D9%87%D9%88%D9%8A%E2%80%93%E2%80%94%E2%80%98%E2%80%99%E2%80%9C%E2%80%9D%E2%80%A2%E2%80%A6%E2%86%90%E2%86%92%E2%9C%93%E2%9C%97&display=swap";
-const fontsDone=new Set();
-function loadFonts(l){if(navigator.connection&&navigator.connection.saveData)return;
-  [FONTS[l]||FONTS.classic,FONT_AR].forEach(h=>{if(fontsDone.has(h))return;fontsDone.add(h);const e=document.createElement('link');e.rel='stylesheet';e.href=h;document.head.appendChild(e)})}
-loadFonts(document.documentElement.dataset.look==='fusion'?'fusion':'classic');
+let arabicRequested=false;
+function loadFonts(){if(arabicRequested||(navigator.connection&&navigator.connection.saveData))return;arabicRequested=true;
+  const e=document.createElement('link');e.rel='stylesheet';e.href=FONT_AR;document.head.appendChild(e)}
+loadFonts();
 /* topics and questions come from data/manifest.json + data/topics/*.json (see "data layer" below) */
-const TOPICS=['All Topics'];
-const AIS=new Set(),LECN={};   /* AIS: AI practice sets; LECN: lecture number shown for a topic id (defaults to the id) */
+const TOPICS=['All Lectures'];
+const AIS=new Set(),SFS=new Set(),LECN={};   /* SFS: outside question banks (also in AIS, so they are labelled by name) */
+   /* AIS: AI practice sets; LECN: lecture number shown for a topic id (defaults to the id) */
 const isAI=k=>AIS.has(k),lecNo=k=>LECN[k]||k;
 const TIDS=[0];   /* tab order, filled from the manifest */
 const VALID=t=>Number.isInteger(t)&&t>=1&&t<TOPICS.length&&!!TOPICS[t];
@@ -47,8 +46,35 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const RX=/(\/\/.*)|([$@]*"(?:[^"\\\n]|\\.)*")|('(?:[^'\\]|\\.)')|\b(abstract|bool|break|byte|case|catch|char|class|const|continue|decimal|default|do|double|else|false|float|for|foreach|if|in|int|internal|long|new|null|object|out|params|private|protected|public|ref|return|short|static|string|switch|true|try|ushort|var|void|while|virtual|override|base|this|struct|get|set|dynamic|sealed|using|namespace|is|as|enum|operator|implicit|explicit|checked|unchecked|foreach|lock|throw|finally|goto|yield|interface|readonly|volatile)\b|\b(\d+(?:\.\d+)?[fdm]?)\b/g;
-function hl(c){let o='',l=0,m;RX.lastIndex=0;while((m=RX.exec(c))){o+=esc(c.slice(l,m.index));const k=m[1]?'c':(m[2]||m[3])?'s':m[4]?'k':'n';o+=`<span class="t-${k}">${esc(m[0])}</span>`;l=RX.lastIndex}return o+esc(c.slice(l))}
+/* Visual Studio style colouring: a small tokenizer that guesses types, methods and locals from context */
+const RX=/(\/\/.*|\/\*[\s\S]*?\*\/)|((?:\$@|@\$|[$@])"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+')|(^[ \t]*#[a-z]+.*)|\b(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?[fFdDmMlLuU]?|0[xX][0-9a-fA-F]+)\b|([A-Za-z_]\w*)/gm;
+const SET=s=>new Set(s.split(' '));
+const CTRL=SET('if else for foreach while do switch case break continue return goto throw try catch finally yield');
+const KEYW=SET('abstract as base bool byte char checked class const decimal default delegate double dynamic enum event explicit extern false float get implicit in int interface internal is lock long namespace new null object operator out override params private protected public readonly ref sbyte sealed set short sizeof stackalloc static string struct this true typeof uint ulong unchecked unsafe ushort using value var virtual void volatile where nameof partial async await');
+const BCL=SET('Console Convert Math String Int16 Int32 Int64 Boolean Char Single Double Decimal Byte Object Array ArrayList List Dictionary StringBuilder Exception Program DateTime Random Type Enumerable GC');
+function hl(c){
+  const user=new Set(),itf=new Set();
+  c.replace(/\b(class|struct|interface|enum)\s+([A-Za-z_]\w*)/g,(m,k,n)=>{(k==='interface'?itf:user).add(n)});
+  let o='',l=0,m;RX.lastIndex=0;
+  const span=(k,t)=>t.split('\n').map(x=>`<span class="t-${k}">${esc(x)}</span>`).join('\n');
+  while((m=RX.exec(c))){
+    o+=esc(c.slice(l,m.index));l=RX.lastIndex;
+    let k=m[1]?'c':m[2]?'s':m[3]?'p':m[4]?'n':'';
+    const w=m[5];
+    if(w){
+      const pre=c.slice(Math.max(0,m.index-40),m.index),post=c.slice(l,l+60);
+      const dot=/\.\s*$/.test(pre);
+      if(CTRL.has(w))k='f';
+      else if(KEYW.has(w)&&!dot)k='k';
+      else if(itf.has(w)||/^I[A-Z]/.test(w))k='i';
+      else if(/^\s*\(/.test(post))k=/\bnew\s+$/.test(pre)||(user.has(w)&&!dot)?'y':'m';
+      else if(user.has(w)||(!dot&&(BCL.has(w)||/\bnew\s+$/.test(pre)||/^(\[[\],]*\])?\s+(?!is\b|as\b|in\b)[A-Za-z_]/.test(post)||(/^[A-Z]/.test(w)&&/^\./.test(post)))))k='y';
+      else k=dot?'d':'v';
+    }
+    o+=span(k,m[0]);
+  }
+  return o+esc(c.slice(l));
+}
 const code=c=>c?`<div class="cw"><button class="cp zm" data-act="zoom" aria-label="Open code in focus view" title="Focus view (V)">${icon('max')}</button><button class="cp" data-act="copy" aria-label="Copy code" title="Copy code">${icon('copy')}</button><pre class="code"><code>${hl(c).split('\n').map(l=>'<span class="cl"></span>'+l).join('\n')}</code></pre></div>`:'';
 var STV=0,FACTORY=false;const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){if(FACTORY)return false;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(typeof toast==='function'&&!store._w){store._w=1;setTimeout(()=>{store._w=0},30000);toast('Storage is full, so progress may not be saved. Discard old saved quizzes.')}return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 for(const k of Object.keys(store))if(k!=='get'&&typeof store[k]==='function'){const f=store[k];store[k]=function(){STV++;return f.apply(store,arguments)}}
@@ -62,10 +88,10 @@ const isStar=q=>ST.has(qid(q)),saveStars=()=>store.set(SK,[...ST]),starQs=()=>Q.
 function track(q,ok){const w=obj(WK),id=qid(q);if(!ok)w[id]=0;else if(id in w){if(++w[id]>=2)delete w[id]}else return;store.set(WK,w)}
 const wrongQs=()=>{const w=obj(WK);return Q.filter(q=>qid(q) in w)};
 const isFinal=q=>(q.s||[]).some(x=>/^Final/i.test(x));
-const pool=k=>Q.filter(q=>(!k||q.t===k)&&(!U.finalOnly||isFinal(q)));
+const pool=k=>Q.filter(q=>(k?q.t===k:!isAI(q.t))&&(!U.finalOnly||isFinal(q)));
 const total=()=>M?M.totalQuestions:0;
-const countOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{count:0}).count:M.totalQuestions;
-const finOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{finals:0}).finals|0:M.topics.reduce((a,t)=>a+(t.finals|0),0);
+const countOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{count:0}).count:lectureTotal('count');
+const finOf=k=>!M?0:k?(M.topics.find(t=>t.id===k)||{finals:0}).finals|0:lectureTotal('finals');
 const cntF=k=>U.finalOnly?finOf(k):countOf(k);
 const LB=t=>isAI(t)?TOPICS[t]:'Lec '+lecNo(t);
 const ICON={
@@ -108,11 +134,13 @@ const ICON0={
 };
 for(const k in ICON0)if(!ICON[k])ICON[k]=ICON0[k];
 const icon=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
-const SRC_C={'Mid Term':['var(--ty)','🎓','Mid-term exam question'],'AI generated':['var(--accent)','✨','AI-generated practice question'],'Lecture':['var(--ok)','📚','From the lecture material']};
-const SRC=q=>(q.s||[]).map(x=>{const c=SRC_C[x]||['var(--warn)','📝','This question appeared in the '+x+' exam'];return `<span class="tag" style="--c:${c[0]}" title="${esc(c[2])}">${c[1]} ${esc(x)}</span>`}).join('');
-const GLYPH={0:'C#',1:'var x;',2:'(int)x',3:'if &amp;&amp; for',4:'int[,]',5:'"text"',6:'ref out',7:'{ get; }',9:'class',10:': base()',11:'override',13:'interface',12:'✳ AI',14:'✦ AI'};
-const DESC=k=>isAI(k)?'AI-written code &amp; theory (<span lang="ar">نظري</span>) practice on all lectures':k?esc(TOPICS[k]):'Every lecture + AI practice tabs combined';
-const NAME=k=>k?LB(k):'All Topics';
+const SRC_C={'Sanfoundry':['var(--accent)','🧩','From the Sanfoundry C# question set'],'Mid Term':['var(--ty)','🎓','Mid-term exam question'],'AI generated':['var(--accent)','✨','AI-generated practice question'],'Lecture':['var(--ok)','📚','From the lecture material']};
+const SRC=q=>(q.s||[]).map(x=>{const c=SRC_C[x]||['var(--warn)','📝','This question appeared in the '+x+' exam'];return `<span class="tag" style="--c:${c[0]}" title="${esc(c[2])}">${esc(x)}</span>`}).join('');
+const GLYPH={0:'C#',1:'var x;',2:'(int)x',3:'if &amp;&amp; for',4:'int[,]',5:'"text"',6:'ref out',7:'{ get; }',9:'class',10:': base()',11:'override',13:'interface',12:'AI',14:'AI',15:'SF'};
+const DESC=k=>SFS.has(k)?'From sanfoundry.com, not from our course':isAI(k)?'AI-written code &amp; theory (<span lang="ar">نظري</span>) practice on all lectures':k?esc(TOPICS[k]):'Every course lecture combined';
+const NAME=k=>k?LB(k):'All Lectures';
+/* the course lectures only: no outside bank, no AI sets */
+const lectureTotal=key=>!M?0:M.topics.reduce((a,t)=>a+(t.ai||t.bank?0:t[key]|0),0);
 /* recurring: identical question text (plus identical code) appearing more than once in the bank */
 const RKC=new WeakMap();const rk=q=>{let k=RKC.get(q);if(k===undefined){k=NORM(q.q)+'\u0001'+NORM(q.c||'');RKC.set(q,k)}return k};
 const RECN=new Map();   /* filled as topics load; the counts are bank-wide, computed by split_bank.py */
@@ -121,21 +149,26 @@ const recB=q=>isRec(q)?`<span class="rec" title="This question appears ${RECN.ge
 
 /* ---------- settings ---------- */
 const THEMES=[
- ['fusion','Fusion','#0b0d24','#a5a0ff','fusion','#e58bd6'],
- ['aurora','Aurora','#0c0e2b','#5b5ff5','classic','#b255e8'],['ocean','Ocean','#031b27','#0e8fb3','classic','#12b89a'],['midnight','Midnight','#000000','#2b2f55','classic','#1c3b4a'],['daylight','Daylight','#e8ecfb','#9aa4ff','classic','#f2a7d8'],
- ['classic-indigo','Classic Indigo Slate','#0f172a','#6366f1','classic','#4f46e5','flat'],
- ['light','Light','#f4f6fb','#4f46e5','classic','#c7d2fe','flat'],['dark','Dark','#16181d','#6366f1','classic','#2b2f36','flat'],['amoled','AMOLED Black','#000000','#6366f1','classic','#1c1c1c','flat']];
+ ['fusion','Fusion','#ebeef2','#b4c8de','fusion','#ded5cb'],
+ ['midnight','Midnight','#000000','#24323f','classic','#1c3b4a'],['daylight','Daylight','#ebeef2','#b4c8de','classic','#ded5cb'],
+ ['light','Light','#f4f6fb','#46688f','classic','#cbd9e6','flat'],['dark','Dark','#16181d','#5b7fa6','classic','#2b2f36','flat'],['amoled','AMOLED Black','#000000','#5b7fa6','classic','#1c1c1c','flat'],
+ ['fusion-dark','Fusion Dark','#000000','#f4f8ff','fusion','#3b4152']];
+/* Fusion Dark is the Fusion look with data-tone="dark": same layout and stylesheet, different colours */
+const themeAttr=n=>n==='fusion-dark'?'fusion':n;
+const shownTheme=()=>{const d=document.documentElement.dataset;return d.tone==='dark'?'fusion-dark':d.theme};
 /* flat, opaque, no-blur themes: the lightest on GPU and battery, never auto-downgraded */
-const FLAT=['classic-indigo','light','dark','amoled'];
+const FLAT=['light','dark','amoled'];
+/* themes that were removed: a saved choice moves to the closest remaining one */
+const RETIRED={aurora:'midnight',ocean:'midnight','classic-indigo':'dark'};
 const GROUPS=[['fusion','New mix'],['classic','Classic glass'],['flat','Flat · light & dark (fastest)']];
 const lookOf=n=>(THEMES.find(t=>t[0]===n)||THEMES[1])[4],look=()=>lookOf(U.theme);
 const swatch=t=>`radial-gradient(circle at 20% 20%,${t[3]},transparent 70%),radial-gradient(circle at 90% 90%,${t[5]},transparent 70%),${t[2]}`;
-const themeList=(attr)=>GROUPS.filter(g=>THEMES.some(t=>(t[6]||t[4])===g[0])).map(g=>`<span class="tgrp">${g[1]}</span>`+THEMES.filter(t=>(t[6]||t[4])===g[0]).map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t)}"></span>${t[1]}</button>`).join('')).join('');
+const themeList=(attr)=>GROUPS.filter(g=>THEMES.some(t=>(t[6]||t[4])===g[0])).map(g=>`<span class="tgrp">${g[1]}</span>`+THEMES.filter(t=>(t[6]||t[4])===g[0]).map(t=>`<button class="topt ${attr?'':'th'}" ${attr?`role="menuitemradio" data-act="tpick" data-v="${t[0]}"`:`role="radio" data-theme-pick="${t[0]}" aria-pressed="${U.theme===t[0]}"`} aria-checked="${U.theme===t[0]}"><span class="sww" style="background:${swatch(t).replace(COLOR_RE,c=>tintColor(c,U.hue))}"></span>${t[1]}</button>`).join('')).join('');
 let CUR=null;
 /* classic and Fusion each own a stylesheet set; only the active look's sheets are switched on */
 function applyLook(){const l=look(),on={'css-crit':l==='classic',appcss:l==='classic',cssfx:l==='fusion'};
   for(const id in on){const m=on[id]?'all':'not all',e=document.getElementById(id);if(e&&e.media!==m)e.media=m}
-  document.documentElement.dataset.look=l;if(l==='fusion')document.documentElement.style.background='';loadFonts(l)}
+  document.documentElement.dataset.look=l;if(l==='fusion')document.documentElement.style.background='';}
 const LITE=()=>tier()==='lite';
 const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationFrame(()=>{q=0;fn(e0)})}};
 /* effects canvas resolution: DPR clamped per tier (2 high, 1.5 otherwise), times FXR, a dynamic resolution scale that drops 0.15 a step while frames run under 45 fps */
@@ -143,9 +176,9 @@ let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelR
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
 /* theme default: phones start on the flat Light theme, everything else on Fusion. pd = "phone default already applied" */
-const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?'light':'fusion',pd:true,finalOnly:false,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?'light':'fusion',pd:true,finalOnly:false,hue:0,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
-  const th=r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
+  const th=RETIRED[r.theme]||r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
   /* one-time move for phones whose save still holds the old default (Fusion): they get Light, and a later hand-picked Fusion sticks */
   const mig=!!window.IS_PHONE&&r.pd!==true;if(mig&&(!THEMES.some(t=>t[0]===th)||th==='fusion'))U.theme='light';
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
@@ -155,20 +188,76 @@ const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?'light':'f
   if(r.vol>=0&&r.vol<=100)U.vol=+r.vol;
   if(Number.isInteger(r.fs)&&r.fs>=0&&r.fs<=4)U.fs=r.fs;
   if(r.mode==='exam'||r.mode==='practice')U.mode=r.mode;
+  if(Number.isInteger(r.hue)&&r.hue>=0&&r.hue<360)U.hue=r.hue;
   if([0,10,20,40].includes(r.len))U.len=r.len;
   if(Number.isInteger(r.cfs)&&r.cfs>=0&&r.cfs<=5)U.cfs=r.cfs;if(typeof r.cwrap==='boolean')U.cwrap=r.cwrap;if(typeof r.finalOnly==='boolean')U.finalOnly=r.finalOnly;
   if(mig)store.set('csq-ui',U);   /* saved after every field is read, so nothing is overwritten with defaults */
 })();
 const saveUI=()=>store.set('csq-ui',U);
+/* ---------- accent colour ----------
+   The wheel turns only the hue of the blue family, in OKLCH: lightness and strength stay as designed, so contrast and the
+   feel of each theme hold for every pick. Greens, reds, ambers and the code colouring are left alone. U.hue 0 = original. */
+const COLOR_RE=/#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|rgba?\([\d.,\s%\/]+\)/gi;
+const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,gam=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;
+function tintColor(str,shift){
+  if(!shift)return str;
+  let r,g,b,a=1;
+  if(str[0]==='#'){let h=str.slice(1);if(h.length<5)h=[...h].map(x=>x+x).join('');[r,g,b]=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));if(h.length===8)a=parseInt(h.slice(6),16)/255}
+  else{const n=str.match(/[\d.]+%?/g);if(!n||n.length<3)return str;[r,g,b]=n.slice(0,3).map(Number);if(n[3])a=parseFloat(n[3])/(n[3].endsWith('%')?100:1)}
+  [r,g,b]=[r,g,b].map(v=>lin(v/255));
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  const L=.2104542553*l+.793617785*m-.0040720468*s,A=1.9779984951*l-2.428592205*m+.4505937099*s,B=.0259040371*l+.7827717662*m-.808675766*s;
+  const C=Math.hypot(A,B),H=(Math.atan2(B,A)*180/Math.PI+360)%360;
+  if(C<.012||H<180||H>305)return str;
+  const t=(H+shift)*Math.PI/180;
+  const rgb=c=>{const x=c*Math.cos(t),y=c*Math.sin(t),l=(L+.3963377774*x+.2158037573*y)**3,m=(L-.1055613458*x-.0638541728*y)**3,s=(L-.0894841775*x-1.291485548*y)**3;
+    return[4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s]};
+  const fits=v=>v.every(x=>x>=-.001&&x<=1.001);
+  let out=rgb(C);
+  if(!fits(out)){let lo=0,hi=C;for(let i=0;i<12;i++){const mid=(lo+hi)/2;if(fits(rgb(mid)))lo=mid;else hi=mid}out=rgb(lo)}   /* out of screen range: soften, keep lightness */
+  const v=out.map(x=>Math.round(gam(Math.min(1,Math.max(0,x)))*255));
+  return a<1?`rgba(${v.join(',')},${+a.toFixed(3)})`:'#'+v.map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+const TINTED=[],SCANNED=new WeakSet();let tintNow=0;
+/* a rule that reads back with empty values cannot be rewritten without losing declarations, so it is left as it is */
+function scanRules(list){for(const rule of list){
+  if(rule.style&&!(rule instanceof CSSFontFaceRule)){const css=rule.style.cssText;COLOR_RE.lastIndex=0;if(COLOR_RE.test(css)&&!/:\s*;/.test(css))TINTED.push([rule.style,css])}
+  if(rule.cssRules&&rule.cssRules.length)scanRules(rule.cssRules)}}
+/* a declaration list with the code-colouring variables (--t-*, --vs-*) left untouched */
+const tintCss=(css,shift)=>css.split(/;(?=\s*[-a-z]+\s*:|\s*$)/i).map(d=>/^\s*--(t|vs)-/.test(d)?d:d.replace(COLOR_RE,c=>tintColor(c,shift))).join(';');
+function applyTint(){
+  const h=U.hue;if(!h&&!tintNow)return;
+  const from=TINTED.length;
+  for(const sh of document.styleSheets){if(SCANNED.has(sh))continue;try{scanRules(sh.cssRules);SCANNED.add(sh)}catch(e){}}
+  for(let i=h===tintNow?from:0;i<TINTED.length;i++){const[st,css]=TINTED[i];st.cssText=h?tintCss(css,h):css}
+  if(h!==tintNow){tintNow=h;PAL=null;SPR.clear();BGC.sync()}
+}
+addEventListener('load',()=>applyTint());
+/* the wheel itself: the top of the ring is the original blue */
+const WHEEL_BASE='#46688f';
+const wheelView=()=>`<div class="field hue"><span>Accent colour</span><div class="huerow"><div class="wheel" tabindex="0" role="slider" aria-label="Accent colour" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${U.hue}" aria-valuetext="${U.hue?'Turned '+U.hue+' degrees from the original':'Original blue'}" style="background:conic-gradient(${Array.from({length:25},(_,i)=>tintColor(WHEEL_BASE,i*15%360)).join(',')})"><i style="--a:${U.hue}deg;background:${tintColor(WHEEL_BASE,U.hue)}"></i><b style="background:${tintColor(WHEEL_BASE,U.hue)}"></b></div><button class="btn sm" type="button" data-hue-reset>Original blue</button></div></div>`;
+function wireWheel(w){
+  const el=w.querySelector('.wheel');if(!el)return;let raf=0;
+  const paint=()=>{const c=tintColor(WHEEL_BASE,U.hue),i=el.querySelector('i');i.style.setProperty('--a',U.hue+'deg');i.style.background=el.querySelector('b').style.background=c;el.setAttribute('aria-valuenow',U.hue);el.setAttribute('aria-valuetext',U.hue?'Turned '+U.hue+' degrees from the original':'Original blue')};
+  const set=h=>{U.hue=((Math.round(h)%360)+360)%360;paint();if(!raf)raf=requestAnimationFrame(()=>{raf=0;applyTint()})};
+  const done=()=>{saveUI();applyTint();w.querySelectorAll('.themes').forEach(t=>t.innerHTML=themeList())};
+  const at=e=>{const r=el.getBoundingClientRect();set(Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)*180/Math.PI)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();el.focus({preventScroll:true});el.setPointerCapture(e.pointerId);at(e)});
+  el.addEventListener('pointermove',e=>{if(el.hasPointerCapture(e.pointerId))at(e)});
+  el.addEventListener('pointerup',done);el.addEventListener('pointercancel',done);
+  el.addEventListener('keydown',e=>{const d={ArrowRight:5,ArrowUp:5,ArrowLeft:-5,ArrowDown:-5}[e.key];if(d===undefined&&e.key!=='Home')return;e.preventDefault();e.stopPropagation();set(d===undefined?0:U.hue+d);done()});
+  w.querySelector('[data-hue-reset]').addEventListener('click',()=>{set(0);done();SFX.pick()});
+}
+
 function applyUI(){
-  const d=document.documentElement;d.dataset.theme=U.theme;applyLook();PAL=null;SPR.clear();BGC.sync();d.classList.toggle('still',!MO());d.classList.toggle('lite',LITE());d.style.setProperty('--fs',FS[U.fs]);
+  const d=document.documentElement;d.dataset.theme=themeAttr(U.theme);if(U.theme==='fusion-dark')d.dataset.tone='dark';else delete d.dataset.tone;applyLook();PAL=null;SPR.clear();BGC.sync();d.classList.toggle('still',!MO());d.classList.toggle('lite',LITE());d.style.setProperty('--fs',FS[U.fs]);applyTint();
   const t=THEMES.find(x=>x[0]===U.theme);$('meta[name=theme-color]').content=t[2];
   const was=CUR;CUR=look();if(was&&was!==CUR){stopFx();render()}
   const b=$('#snd');b.innerHTML=icon(U.sound?'on':'off');b.setAttribute('aria-pressed',U.sound);b.title=U.sound?'Mute sounds (M)':'Turn sounds on (M)';b.setAttribute('aria-label',b.title);
 }
 
 /* ---------- sound (synthesised, no audio files) ---------- */
-let AC=null,OUT=null;
+let AC=null,OUT=null,BUS=null; /* BUS: set only while the intro's sounds are being scheduled */
 function audio(){
   if(!U.sound)return null;
   try{
@@ -183,7 +272,7 @@ function tone(f,at=0,dur=.12,type='sine',vol=.16,to){
   const t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  o.connect(g);g.connect(OUT);o.start(t);o.stop(t+dur+.03);
+  o.connect(g);g.connect(BUS||OUT);o.start(t);o.stop(t+dur+.03);
 }
 const SFX={
   tap:()=>tone(520,0,.07,'sine',.09,720),
@@ -268,8 +357,9 @@ var BGC=(()=>{const bg=$('.bg');if(!bg)return{sync(){}};const cv=document.create
   const PH=!!window.IS_PHONE;let bakedW=0;
   const on=()=>(PH?tier()!=='lite':tier()==='balanced')&&!document.hidden&&(vis===null?(vis=getComputedStyle(bg).display!=='none'):vis);
   function colours(){const l=document.documentElement.dataset.look,cs=getComputedStyle(document.documentElement);L=l==='fusion'?F:C;
-    cols=(l==='fusion'?['#5b5ff5','#c4509c','#168fa8']:['--b1','--b2','--b3'].map(v=>cs.getPropertyValue(v).trim()||'#5b5ff5')).map(rgb);
-    op=l==='fusion'?.5:parseFloat(cs.getPropertyValue('--blob'))||.55}
+    const noir=document.documentElement.dataset.tone==='dark';
+    cols=(l==='fusion'&&noir?['#59658c','#4b4d60','#31566a']:['--b1','--b2','--b3'].map(v=>cs.getPropertyValue(v).trim()||'#5b5ff5')).map(rgb);
+    op=l==='fusion'&&noir?.46:parseFloat(cs.getPropertyValue('--blob'))||.55}
   function draw(now){const W=innerWidth,H=innerHeight,vm=Math.max(W,H)/100,cw=PH?256:128,ch=Math.max(1,Math.round(cw*H/W)),k=cw/W;
     if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
     g.clearRect(0,0,cw,ch);const t=(now-t0)/1000,mo=!PH&&U.motion&&!RM.matches;
@@ -304,7 +394,8 @@ const ask=(title,text,yes)=>new Promise(res=>overlay(`<div class="glass modal" r
 function settings(){
   const w=overlay(`<div class="glass modal sheet" role="dialog" aria-modal="true" aria-labelledby="st">
     <div class="head"><h2 id="st">Settings</h2><button class="ib" data-close aria-label="Close settings">${icon('x')}</button></div>
-    <div class="field"><span>Theme</span><div class="themes">${themeList()}</div><p class="theme-perf-warn" role="note">⚠️ This theme uses heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.</p></div>
+    <div class="field"><span>Theme</span><div class="themes">${themeList()}</div><p class="theme-perf-warn" role="note">⚠️ This theme uses heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Dark (Full graphics) is recommended for best performance.</p></div>
+    ${wheelView()}
     <label class="sw">Sound effects<input type="checkbox" data-ui="sound" ${U.sound?'checked':''} data-focus></label>
     <label class="field"><span>Volume</span><input type="range" min="0" max="100" value="${U.vol}" data-vol></label>
     <div class="sw"><span>Text size</span>${stepper()}</div>
@@ -314,7 +405,7 @@ function settings(){
     <label class="sw">Startup animation sound<input type="checkbox" data-ui="isound" ${U.isound?'checked':''}></label>
     <button class="btn" data-replay>Replay startup animation</button>
     <button class="btn" data-tour>Replay tutorial</button>
-    <div class="field pwa"><span>Install</span><button class="btn p" type="button" id="install-btn" data-install hidden>📲 Install App</button><p class="tip-ios" id="ios-install-tip" hidden>On iPhone / iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p><p class="tip-ios" id="installed-badge" hidden>✓ Installed. You are using the app.</p></div>
+    <div class="field pwa"><span>Install</span><button class="btn p" type="button" id="install-btn" data-install hidden>Install app</button><p class="tip-ios" id="ios-install-tip" hidden>On iPhone / iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p><p class="tip-ios" id="installed-badge" hidden>✓ Installed. You are using the app.</p></div>
     <div class="danger"><h3>Danger zone</h3><button class="btn btn-danger" type="button" data-act="confirm-reset">Reset All Progress…</button><button class="btn btn-danger" type="button" data-act="factory-reset">Factory reset…</button><p class="tip-ios">Factory reset erases everything, including settings and the tutorial, as if you were opening the site for the first time.</p></div>
     <p class="by">Made by <b>MohamedElshora</b> · v3</p>
   </div>`);
@@ -323,7 +414,7 @@ function settings(){
   w.querySelector('[data-install]').addEventListener('click',promptAppInstall);
   w.querySelector('[data-act="confirm-reset"]').addEventListener('click',resetAll);
   w.querySelector('[data-act="factory-reset"]').addEventListener('click',factoryReset);
-  updateInstallUI();
+  updateInstallUI();wireWheel(w);
   w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm,true);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote();SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',gfxOn(x.dataset.qm)));{const sm=w.querySelector('[data-qm]')?.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote()}w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
@@ -339,7 +430,7 @@ document.addEventListener('click',e=>{if(!$('#pop').hidden&&!e.target.closest('#
 function toggleSound(){U.sound=!U.sound;saveUI();applyUI();SFX.pick();toast(U.sound?'Sounds on':'Sounds off')}
 
 /* ---------- state ---------- */
-const S={lbl:'',mf:'all',view:'home',topic:0,shuffle:true,qs:[],i:0,ans:[],flags:[],cuts:{},fifty:3,streak:0,top:0,mode:'practice',kind:'new',t0:0,el:0,tm:null,at:null,prog:null,map:false,filter:'all',record:false};
+const S={lbl:'',mf:'all',view:'home',topic:0,shuffle:false,qs:[],i:0,ans:[],flags:[],cuts:{},fifty:3,streak:0,top:0,mode:'practice',kind:'new',t0:0,el:0,tm:null,at:null,prog:null,map:false,filter:'all',record:false};
 const exam=()=>S.mode==='exam';
 const score=()=>S.ans.reduce((s,a,k)=>s+(a===S.qs[k].a?1:0),0);
 const answered=()=>S.ans.filter(a=>a!==null).length;
@@ -418,8 +509,8 @@ function loadProg(raw){
       flags:Array.isArray(r.flags)?r.flags.filter(k=>Number.isInteger(k)&&k>=0&&k<qs.length):[],cuts,fifty:r.fifty>=0&&r.fifty<=3?r.fifty|0:3,streak:r.streak>0?r.streak|0:0,top:r.top>0?r.top|0:0,id:typeof r.id==='string'&&r.id?r.id.slice(0,24):uid(),ts:Number.isFinite(r.ts)?r.ts:Date.now()};
   }catch(e){return null}
 }
-const savePrefs=()=>store.set(FK,{topic:S.topic,shuffle:S.shuffle});
-function loadPrefs(){const r=store.get(FK);if(r){if(Number.isInteger(r.topic)&&(r.topic===0||VALID(r.topic)))S.topic=r.topic;if(typeof r.shuffle==='boolean')S.shuffle=r.shuffle}}
+const savePrefs=()=>store.set(FK,{topic:S.topic,shuffle:S.shuffle,ns:1});
+function loadPrefs(){const r=store.get(FK);if(r){if(Number.isInteger(r.topic)&&(r.topic===0||VALID(r.topic)))S.topic=r.topic;if(r.ns&&typeof r.shuffle==='boolean')S.shuffle=r.shuffle}}
 function startTimer(){
   clearInterval(S.tm);
   S.tm=setInterval(()=>{const s=secs(),e=$('#tm'),e2=$('#tm2');if(e)e.textContent=fmt(s);if(e2)e2.textContent=fmt(s);if(e&&MO())replay(e,'tk');if(s%15===0)saveProg()},1000);
@@ -466,7 +557,17 @@ function cfgLines(){
   return [`${k('var')} quiz = ${k('new')} Quiz`,'{',`    Topic     = ${s(NAME(S.topic))},`,`    Questions = <span class="t-n">${count()}</span>,`,`    Mode      = Mode.${exam2()?'Exam':'Practice'},`,`    Shuffle   = ${k(S.shuffle)}`,'};','quiz.Start();<span class="caret"></span>'];
 }
 const seg=(name,opts,cur,label,cls)=>`<div class="seg ${cls||''}" role="group" aria-label="${label}">${opts.map(o=>`<button data-act="${name}" data-v="${o[0]}" aria-pressed="${o[0]===cur}">${o[1]}</button>`).join('')}</div>`;
-const modeNote=()=>exam2()?'Answers and explanations appear after you finish.':'See if you were right straight after each answer.';
+const startLabel=()=>`Start ${exam2()?'exam':'practice'} · ${count()} ${count()===1?'question':'questions'}`;
+/* dropdown: lectures only. A web or AI set picked from the list shows as a placeholder, never as a choice */
+const lecOptions=()=>(isAI(S.topic)?'<option value="" selected disabled hidden>Chosen from the list</option>':'')+[0,...TIDS.filter(k=>k&&!isAI(k))].map(k=>`<option value="${k}" ${S.topic===k?'selected':''}>${k?esc(`Lec ${lecNo(k)}: ${shortTitle(TOPICS[k])}`):'All lectures'}</option>`).join('');
+const setupBody=()=>`<div class="field"><span id="lecl">Lecture</span><select id="lec" data-set="topic" aria-labelledby="lecl">${lecOptions()}</select></div>
+      <pre class="code cfg" aria-hidden="true"><code>${cfgLines().map(l=>`<span class="ln">${l}</span>`).join('')}</code></pre>
+      <div class="field"><span>Show answers</span>${seg('mode',[['practice','<b>Practice</b><small>after each question</small>'],['exam','<b>Exam</b><small>at the end</small>']],U.mode,'Show answers','two')}</div>
+      <div class="field"><span>How many questions</span>${seg('len',[[10,'10'],[20,'20'],[40,'40'],[0,'All']],U.len,'How many questions')}</div>
+      <label class="sw"><span lang="ar" dir="rtl">خلط ترتيب الأسئلة والإجابات</span><input type="checkbox" data-set="shuffle" ${S.shuffle?'checked':''}></label>
+      <label class="sw"><span>Past final-exam questions only</span><input type="checkbox" data-set="finalOnly" ${U.finalOnly?'checked':''}></label>
+      <button class="btn p big" data-act="start">${startLabel()}</button>
+      <p class="hint">Practise buttons use the same answer timing, count and shuffle.</p>`;
 function classicHome(){
   const b=best();
   return `<div class="view">
@@ -481,17 +582,12 @@ function classicHome(){
   ${tiles()}
   <div id="savesbox">${savesView()}</div>
   <div class="home">
-    <div class="topics" role="group" aria-label="Topics">${TIDS.map(k=>`<button class="card ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}">
+    <div class="topics" role="group" aria-label="Topics">${TIDS.map(k=>{const c=`<button class="card ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}">
       <span class="glyph" aria-hidden="true">${GLYPH[k]}</span><strong>${NAME(k)}</strong><span class="d" dir="auto">${DESC(k)}</span>
-      <span class="f"><span>${cntF(k)} questions</span>${b[k]!=null?`<span>Best <b>${+b[k]}%</b></span>`:''}</span>${b[k]!=null?`<i class="meter" style="width:${+b[k]}%"></i>`:''}</button>`).join('')}</div>
+      <span class="f"><span>${cntF(k)} questions</span>${b[k]!=null?`<span>Best <b>${+b[k]}%</b></span>`:''}</span>${b[k]!=null?`<i class="meter" style="width:${+b[k]}%"></i>`:''}</button>`;return k&&countOf(k)?`<div class="tw">${c}<button class="btn sm go" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(LB(k))}">Practise<span aria-hidden="true"> →</span></button></div>`:c}).join('')}</div>
     <section class="glass launch" id="launch" aria-label="Quiz setup">
-      <h2>Your quiz</h2>
-      <pre class="code cfg" aria-hidden="true"><code>${cfgLines().map(l=>`<span class="ln">${l}</span>`).join('')}</code></pre>
-      <div class="field"><span>Mode</span>${seg('mode',[['practice','Practice'],['exam','Exam']],U.mode,'Mode')}<span id="note" style="margin:6px 0 0">${modeNote()}</span></div>
-      <div class="field"><span>Number of questions</span>${seg('len',[[10,'10'],[20,'20'],[40,'40'],[0,'All']],U.len,'Number of questions')}</div>
-      <label class="sw"><span lang="ar" dir="rtl">خلط ترتيب الأسئلة والإجابات</span><input type="checkbox" data-set="shuffle" ${S.shuffle?'checked':''}></label>
-      <label class="sw"><span>Past final-exam questions only</span><input type="checkbox" data-set="finalOnly" ${U.finalOnly?'checked':''}></label>
-      <button class="btn p big" data-act="start">Start quiz</button>
+      <h2>Set up your quiz</h2>
+      ${setupBody()}
     </section>
   </div>
   </div>`;
@@ -525,25 +621,20 @@ function homeView(){
     <ol class="lgrid">${ixRows(b)}</ol>
   </section>
   <section class="glass launch" id="launch" aria-label="Quiz setup">
-      <div class="ratio"><h2>Your quiz</h2></div>
-      <pre class="code cfg" aria-hidden="true"><code>${cfgLines().map(l=>`<span class="ln">${l}</span>`).join('')}</code></pre>
-      <div class="field"><span>Mode</span>${seg('mode',[['practice','Practice'],['exam','Exam']],U.mode,'Mode')}<span id="note" style="margin:6px 0 0">${modeNote()}</span></div>
-      <div class="field"><span>Number of questions</span>${seg('len',[[10,'10'],[20,'20'],[40,'40'],[0,'All']],U.len,'Number of questions')}</div>
-      <label class="sw"><span lang="ar" dir="rtl">خلط ترتيب الأسئلة والإجابات</span><input type="checkbox" data-set="shuffle" ${S.shuffle?'checked':''}></label>
-      <label class="sw"><span>Past final-exam questions only</span><input type="checkbox" data-set="finalOnly" ${U.finalOnly?'checked':''}></label>
-      <button class="btn p big" data-act="start">Start quiz</button>
+      <div class="ratio"><h2>Set up your quiz</h2></div>
+      ${setupBody()}
   </section></div>
   </div>`;
 }
-function ixAll(b){const T=lecStats();let s=0,n=0;TIDS.filter(k=>k).forEach(k=>{s+=T[k].s;n+=T[k].n});const pc=n?Math.min(100,Math.round(s/n*100)):0;
-  return `<button class="card lx all ${S.topic===0?'on':''}" data-act="topic" data-v="0" aria-pressed="${S.topic===0}"><span class="lnum">∗</span><span class="lbody"><strong>All Topics</strong><span class="d" dir="auto">${DESC(0)}</span><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span></span><span class="lct"><span class="num">${countOf(0).toLocaleString('en-US')}</span> questions${b[0]!=null?`<em>Best ${+b[0]}%</em>`:''}</span></button>`}
+function ixAll(b){const T=lecStats();let s=0,n=0;TIDS.filter(k=>k&&!isAI(k)).forEach(k=>{s+=T[k].s;n+=T[k].n});const pc=n?Math.min(100,Math.round(s/n*100)):0;
+  return `<button class="card lx all ${S.topic===0?'on':''}" data-act="topic" data-v="0" aria-pressed="${S.topic===0}"><span class="lnum">∗</span><span class="lbody"><strong>All Lectures</strong><span class="d" dir="auto">${DESC(0)}</span><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span></span><span class="lct"><span class="num">${countOf(0).toLocaleString('en-US')}</span> questions${b[0]!=null?`<em>Best ${+b[0]}%</em>`:''}</span></button>`}
 function ixRows(b){
   const T=lecStats(),H=mastery().h;
   const row=k=>{const o=T[k],pc=o.n?Math.min(100,Math.round(o.s/o.n*100)):0,ac=o.a?Math.round(o.c/o.a*100):null,l=LB(k),h=H.find(x=>x.lbl===l||x.lbl===l+' drill'),
     last=h?new Date(h.ts).toLocaleDateString('en-US',{month:'short',day:'numeric'}):null,dn=o.n&&o.s>=o.n;
-    return `<li class="lr${S.topic===k?' sel':''}${dn?' done':''}"><button class="card lx ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}"><span class="lnum">${isAI(k)?'AI':String(lecNo(k)).padStart(2,'0')}</span><span class="lbody"><strong dir="auto">${esc(TOPICS[k])}</strong><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="lm"><em class="fig">${o.s} / ${o.n}</em><span>${ac==null?'–':ac+'% accuracy'}</span><span>${last?'Last '+last:'Not attempted'}</span>${dn?'<span class="seal">✓ all seen</span>':''}<span class="lq">${cntF(k)} questions${b[k]!=null?' · Best '+(+b[k])+'%':''}</span></span></span><span class="lside" aria-hidden="true"><b class="pcn">${pc}<small>%</small></b></span></button>${o.n?`<button class="pr" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(l)}">Practise<span aria-hidden="true"> →</span></button>`:''}</li>`};
-  const L=TIDS.filter(k=>k&&!isAI(k)),A=TIDS.filter(k=>isAI(k)),g=(t,n)=>`<li class="grp"><h3>${t}</h3><span>${n}</span></li>`;
-  return g('Lectures',L.length)+L.map(row).join('')+(A.length?g('AI practice sets',A.length)+A.map(row).join(''):'');
+    return `<li class="lr${S.topic===k?' sel':''}${dn?' done':''}"><button class="card lx ${S.topic===k?'on':''}" data-act="topic" data-v="${k}" aria-pressed="${S.topic===k}"><span class="lnum">${SFS.has(k)?'SF':isAI(k)?'AI':String(lecNo(k)).padStart(2,'0')}</span><span class="lbody"><strong dir="auto">${esc(TOPICS[k])}</strong><span class="lp" aria-hidden="true"><i style="width:${pc}%"></i></span><span class="lm"><em class="fig">${o.s} / ${o.n}</em><span>${ac==null?'–':ac+'% accuracy'}</span><span>${last?'Last '+last:'Not attempted'}</span>${dn?'<span class="seal">✓ all seen</span>':''}<span class="lq">${cntF(k)} questions${b[k]!=null?' · Best '+(+b[k])+'%':''}</span></span></span><span class="lside" aria-hidden="true"><b class="pcn">${pc}<small>%</small></b></span></button>${o.n?`<button class="pr" data-act="dlec" data-v="${k}" aria-label="Practise ${esc(l)}">Practise<span aria-hidden="true"> →</span></button>`:''}</li>`};
+  const L=TIDS.filter(k=>k&&!isAI(k)),A=TIDS.filter(k=>isAI(k)&&!SFS.has(k)),B=TIDS.filter(k=>SFS.has(k)),g=(t,n)=>`<li class="grp"><h3>${t}</h3><span>${n}</span></li>`;
+  return g('Lectures',L.length)+L.map(row).join('')+(B.length?g('From the web, not our course',B.length)+B.map(row).join(''):'')+(A.length?g('AI practice sets',A.length)+A.map(row).join(''):'');
 }
 /* update the setup panel in place so changes can animate */
 function refreshSetup(){
@@ -552,14 +643,14 @@ function refreshSetup(){
   $$('.card').forEach(c=>{const on=+c.dataset.v===S.topic;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);const li=c.closest('.lr');if(li)li.classList.toggle('sel',on)});
   $$('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===U.mode));
   $$('[data-act=len]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===U.len));
-  $('#note').textContent=modeNote();syncRail();
-  $('#dock span').textContent=NAME(S.topic)+', '+count()+' questions';
+  const w=$('#lec');if(w)w.innerHTML=lecOptions();const g=$('.launch [data-act=start]');if(g)g.textContent=startLabel();syncRail();
+  $('#dock span').textContent=NAME(S.topic)+', '+count()+' questions';$('#dock button').textContent=exam2()?'Start exam':'Start practice';
 }
 let io=null;
 function dock(){
   const d=$('#dock');if(io)io.disconnect();
   d.hidden=S.view!=='home';if(d.hidden)return;
-  d.querySelector('span').textContent=NAME(S.topic)+', '+count()+' questions';
+  d.querySelector('span').textContent=NAME(S.topic)+', '+count()+' questions';d.querySelector('button').textContent=exam2()?'Start exam':'Start practice';
   if('IntersectionObserver'in window){io=new IntersectionObserver(e=>d.classList.toggle('off',e[0].isIntersecting),{threshold:.15});io.observe($('#launch'))}
 }
 
@@ -626,7 +717,7 @@ function abarIn(){
 const syncBar=()=>{const b=$('#abar');if(b)b.innerHTML=abarIn()};
 function hudPop(){
   return `<div class="spop" id="spop" role="dialog" aria-label="Quiz stats" hidden>
-    ${exam()?`<div class="sps"><span class="chip">Answered <b id="sc">${answered()}</b> / ${S.qs.length}</span></div>`:`<div class="sps"><span class="chip ok">Score <b id="sc">${score()}</b> / <span id="an">${answered()}</span></span><span class="chip streak ${S.streak>2?'hot':''}" id="stk" title="Correct answers in a row">🔥 <b>${S.streak}</b> streak</span></div>`}
+    ${exam()?`<div class="sps"><span class="chip">Answered <b id="sc">${answered()}</b> / ${S.qs.length}</span></div>`:`<div class="sps"><span class="chip ok">Score <b id="sc">${score()}</b> / <span id="an">${answered()}</span></span><span class="chip streak ${S.streak>2?'hot':''}" id="stk" title="Correct answers in a row"><b>${S.streak}</b> streak</span></div>`}
     <div class="sb" id="sb">${stripCells().map(c=>`<div class="stat" style="--c:var(${c[3]})"><b id="${c[2]}">${c[1]}</b>${c[0]}${c[2]==='s-p'?`<i class="mini" id="s-b" style="width:${parseInt(c[1])}%"></i>`:''}</div>`).join('')}</div>
     <div class="spr"><span>Text size</span>${stepper()}</div>
     <div class="spr"><button class="btn sm" data-act="search">${icon('search')}Search</button><button class="btn sm" data-act="settings">${icon('gear')}Settings</button></div>
@@ -642,6 +733,7 @@ function quizView(){
         <span class="qpos" id="qpos">${S.i+1} / ${n}</span>
         <span class="chip tmc" title="Time">⏱ <b id="tm">${fmt(secs())}</b></span>
         <button class="ringbtn" data-act="hud" aria-expanded="false" aria-controls="spop" aria-label="Score and stats" title="Score and stats">${ring()}</button>
+        <button class="ib" data-act="settings" aria-label="Settings" title="Settings">${icon('gear')}</button>
       </div>
       <div class="qprog" id="bar" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${answered()}" style="--pos:${(S.i+1)/n*100}%"><i style="width:${answered()/n*100}%"></i></div>
       ${hudPop()}
@@ -683,7 +775,7 @@ function pick(k){
     later(()=>{const x=$('#fb .xa'),t=$('.abar');if(!x)return;const r=x.getBoundingClientRect(),lim=innerHeight-(t?t.getBoundingClientRect().height+24:90);if(r.bottom>lim)scrollBy({top:r.bottom-lim+16,behavior:MO()?'smooth':'auto'})});
     $('#sc').textContent=score();$('#an').textContent=answered();if(ok)bump($('#sc'));
     const s=$('#stk');s.querySelector('b').textContent=S.streak;s.classList.toggle('hot',S.streak>2);if(ok)bump(s);
-    if(ok){SFX.ok(S.streak-1);const r=kr;if(r)burst(r.left+14,r.top+14,S.streak%5?16:60,S.streak%5?6:10);if(S.streak&&S.streak%5===0)toast(S.streak+' in a row! 🔥')}
+    if(ok){SFX.ok(S.streak-1);const r=kr;if(r)burst(r.left+14,r.top+14,S.streak%5?16:60,S.streak%5?6:10);if(S.streak&&S.streak%5===0)toast(S.streak+' in a row')}
     else SFX.bad();
   }
   syncMap();syncTools();syncStrip();syncHud();syncRail();
@@ -731,7 +823,7 @@ function rvWatch(){
 function resultView(){
   const n=S.qs.length,c=score(),sk=n-answered(),w=n-c-sk,p=Math.round(c/n*100);
   const by={};S.qs.forEach((q,k)=>{const o=by[q.t]||(by[q.t]={n:0,c:0});o.n++;o.c+=S.ans[k]===q.a?1:0});
-  const msg=p>=90?'Outstanding! 🏆':p>=75?'Great job! 🎉':p>=50?'Good. Keep practising.':'Keep going. Review the explanations below.';
+  const msg=p>=90?'Outstanding!':p>=75?'Great job!':p>=50?'Good. Keep practising.':'Keep going. Review the explanations below.';
   const stat=(v,l,cl)=>`<div class="stat" style="--c:var(${cl})"><b>${v}</b>${l}</div>`;
   return `<div class="view results">
   <section class="glass panel">
@@ -815,7 +907,8 @@ document.addEventListener('pointermove',rafEv(e=>{
   c.style.setProperty('--rx',(.5-y)*d+'deg');c.style.setProperty('--ry',(x-.5)*d+'deg');c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px');
 }));
 document.addEventListener('change',e=>{
-  if(e.target.dataset.set==='shuffle'){S.shuffle=e.target.checked;savePrefs();SFX.tap();refreshSetup()}
+  if(e.target.dataset.set==='topic')ACT.topic(e.target.value);
+  else if(e.target.dataset.set==='shuffle'){S.shuffle=e.target.checked;savePrefs();SFX.tap();refreshSetup()}
   else if(e.target.dataset.set==='finalOnly'){U.finalOnly=e.target.checked;saveUI();SFX.tap();render()}
 });
 /* swipe between questions on touch screens */
@@ -1044,11 +1137,11 @@ bar.addEventListener('click',e=>{const t=e.target.closest('.ib');if(!t||!MO())re
 let ENG=0;
 function ringAt(el,n){if(!MO()||!el)return;for(let i=0;i<n;i++){const r=document.createElement('i');r.className='pring';r.style.animationDelay=i*130+'ms';el.append(r);setTimeout(()=>r.remove(),900+i*130)}}
 function flourish(t,tier){if(!MO())return;$$('.flo').forEach(e=>e.remove());const f=document.createElement('div');f.className='flo '+(tier||'');f.setAttribute('aria-hidden','true');f.innerHTML='<i></i><b></b><span></span><b></b><i></i>';f.querySelector('span').textContent=t;document.body.append(f);setTimeout(()=>f.remove(),1550)}
-function milestone(m){if(!MO())return;const b=$('#bar');if(!b)return;replay(b,'bpulse');const r=b.getBoundingClientRect();confetti(r.left+r.width*m/100*.98,r.top+4,{25:10,50:16,75:24,100:36}[m],6+m/25);flourish(m+'% complete',m>=75?'f5':'')}
+function milestone(m){if(!MO())return;const b=$('#bar');if(!b)return;replay(b,'bpulse');const r=b.getBoundingClientRect();if(!exam())confetti(r.left+r.width*m/100*.98,r.top+4,{25:10,50:16,75:24,100:36}[m],6+m/25);flourish(m+'% complete',m>=75?'f5':'')}
 {const _p=pick;pick=function(k){const on=S.view==='quiz',had=on&&S.ans[S.i]!==null,pr=on?answered():0;_p(k);if(!on||S.view!=='quiz'||had||S.ans[S.i]===null)return;
   document.documentElement.style.setProperty('--eg',Math.min(1,++ENG/40));
   const q=S.qs[S.i],ok=k===q.a,o=$$('.opt')[k],key=o&&o.querySelector('.key');
-  if(MO()&&ok&&key){ringAt(key,2);const r=key.getBoundingClientRect();confetti(r.left+14,r.top+10,12,5)}
+  if(MO()&&ok&&key){ringAt(key,2);const r=key.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,exam()?30:12,exam()?7:5)}
   if(!exam()){const s=$('#stk'),n=S.streak;if(s){s.style.setProperty('--sg',1+Math.min(.45,n*.032));
     if(ok&&n>=3){ringAt(s,n>=10?3:n>=5?2:1);
       if(n===3)flourish('3 in a row');else if(n===5)flourish('5 in a row','f5');
@@ -1057,7 +1150,7 @@ function milestone(m){if(!MO())return;const b=$('#bar');if(!b)return;replay(b,'b
   const t=S.qs.length,a=answered();[25,50,75,100].forEach(m=>{if(pr/t*100<m&&a/t*100>=m)milestone(m)})}}
 function callout(n){if(!MO())return;const c=document.createElement('div');c.className='call';c.setAttribute('aria-hidden','true');c.innerHTML='<b></b><span>unbroken</span>';c.querySelector('b').textContent=n;document.body.append(c);setTimeout(()=>c.remove(),1900)}
 {const _m=syncMap;syncMap=function(){_m();$$('.cells .cell').forEach((c,i)=>c.style.setProperty('--i',Math.min(i,40)))}}
-{const _a=applyUI;applyUI=function(){const t=document.documentElement.dataset.theme,f=U.fs,bg=getComputedStyle(document.body).backgroundColor,chg=t&&t!==U.theme;
+{const _a=applyUI;applyUI=function(){const t=shownTheme(),f=U.fs,bg=getComputedStyle(document.body).backgroundColor,chg=t&&t!==U.theme;
   if(MO()&&chg&&document.startViewTransition){try{const el=document.activeElement&&document.activeElement!==document.body?document.activeElement:$('#thm'),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
     const vt=document.startViewTransition(()=>{_a()});vt.ready.then(()=>document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:700,easing:'cubic-bezier(.16,1,.3,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});applyUI._f=f;return}catch(e){}}
   _a();if(!MO())return;if(chg){const v=document.createElement('div');v.className='veil';v.style.background=bg;document.body.append(v);setTimeout(()=>v.remove(),700)}
@@ -1128,13 +1221,6 @@ document.addEventListener('pointermove',rafEv(e=>{if(e.pointerType!=='mouse'||!M
   if(b){MG=b;const r=b.getBoundingClientRect();b.style.setProperty('--tx',((e.clientX-r.left)/r.width-.5)*8+'px');b.style.setProperty('--ty',((e.clientY-r.top)/r.height-.5)*6+'px')}
   const c=t.closest('.btn:not(.p),.qt,.opt,.stat');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',e.clientX-r.left+'px');c.style.setProperty('--my',e.clientY-r.top+'px')}}),{passive:true});
 document.addEventListener('pointerdown',e=>{if(!MO())return;const b=e.target.closest&&e.target.closest('.btn.p:not(:disabled)');if(!b)return;const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2,i=document.createElement('i');i.className='ink';i.style.cssText=`left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px;width:${d}px;height:${d}px`;b.append(i);setTimeout(()=>i.remove(),700)});
-{const fr=document.createElement('div');fr.id='fring';fr.setAttribute('aria-hidden','true');document.body.append(fr);let cur=null;
- const place=t=>{const r=t.getBoundingClientRect(),pd=4,w=r.width+pd*2,h=r.height+pd*2,j=()=>(Math.random()*2-1)*1.6,rd=Math.min(12,h/2);
-  fr.style.cssText=`display:block;left:${r.left-pd}px;top:${r.top-pd}px;width:${w}px;height:${h}px`;
-  fr.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="overflow:visible"><path pathLength="1" d="M${rd},${1+j()} L${w-rd},${1+j()} Q${w-1},1 ${w-1+j()},${rd} L${w-1+j()},${h-rd} Q${w-1},${h-1} ${w-rd},${h-1+j()} L${rd},${h-1+j()} Q1,${h-1} ${1+j()},${h-rd} L${1+j()},${rd} Q1,1 ${rd+j()},${1+j()}"/></svg>`};
- document.addEventListener('focusin',e=>{const t=e.target;document.documentElement.classList.toggle('hfr',!!MO());if(!MO()||!t.matches||!t.matches(':focus-visible')||!t.matches('button,a,summary,[role=button],.opt')){fr.style.display='none';cur=null;return}cur=t;place(t)});
- document.addEventListener('focusout',()=>{fr.style.display='none';cur=null});
- addEventListener('scroll',rafEv(()=>{if(cur&&cur.isConnected){const r=cur.getBoundingClientRect();fr.style.left=r.left-4+'px';fr.style.top=r.top-4+'px'}}),{passive:true})}
 odoAll();
 /* ---------- startup animations, with sound ---------- */
 function noise(at,dur,from,to,vol){
@@ -1144,17 +1230,30 @@ function noise(at,dur,from,to,vol){
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type='bandpass';f.Q.value=1.1;
   f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(to,t+dur);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.45);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-  s.connect(f);f.connect(g);g.connect(OUT);s.start(t);s.stop(t+dur+.02);
+  s.connect(f);f.connect(g);g.connect(BUS||OUT);s.start(t);s.stop(t+dur+.02);
 }
 const keys=(at,n,gap)=>{for(let i=0;i<n;i++)tone(1500+Math.random()*900,at+i*gap,.025,'square',.018)};
 const chime=at=>{[523,659,784,1047].forEach((f,i)=>tone(f,at+i*.07,.55,'sine',.12));tone(2093,at+.3,.5,'sine',.035);tone(131,at,.7,'sine',.12)};
+const CHIME_AT=1.72;
 const INTRO_SFX={
   /* classic splash: whoosh, three typed lines, loading sweep, chime */
-  splash(){noise(0,.55,250,2600,.16);tone(98,.02,.5,'sine',.14,196);keys(.12,6,.036);keys(.38,8,.034);keys(.68,7,.034);tone(220,.15,1.55,'triangle',.045,880);chime(1.72)},
+  splash(){noise(0,.55,250,2600,.16);tone(98,.02,.5,'sine',.14,196);keys(.12,6,.036);keys(.38,8,.034);keys(.68,7,.034);tone(220,.15,1.55,'triangle',.045,880);chime(CHIME_AT)},
 };
 let INTRO=null;const INTRO_CBS=[];
 function afterIntro(fn){if(INTRO)INTRO_CBS.push(fn);else setTimeout(fn,400)}
-function stopIntroSound(){if(OUT&&AC){try{OUT.disconnect();OUT=AC.createGain();OUT.connect(AC.destination)}catch(e){}}}
+let INTRO_SND=null;
+function startIntroSound(){
+  const c=audio();if(!c)return;
+  const bus=c.createGain();bus.connect(OUT);INTRO_SND={bus,t0:c.currentTime};
+  BUS=bus;try{INTRO_SFX.splash()}finally{BUS=null}
+}
+/* skipping: fade the build-up out quickly and land on the closing chime. If the chime has already begun, let it ring. */
+function skipIntroSound(){
+  const s=INTRO_SND;INTRO_SND=null;
+  if(!s||!AC||AC.currentTime-s.t0>=CHIME_AT)return;
+  try{const g=s.bus.gain,t=AC.currentTime;g.setValueAtTime(1,t);g.linearRampToValueAtTime(0,t+.22);setTimeout(()=>s.bus.disconnect(),400)}catch(e){}
+  chime(.08);
+}
 function playIntro(replay){
   if(INTRO)return;
   if(!replay){try{if(sessionStorage.getItem('csq-intro'))return;sessionStorage.setItem('csq-intro','1')}catch(e){}}
@@ -1166,7 +1265,7 @@ function playIntro(replay){
   const block=$$('.wrap,.dock');block.forEach(e=>e.inert=true);
   const dismiss=skipped=>{
     if(done)return;done=true;timers.forEach(clearTimeout);
-    if(skipped)stopIntroSound();
+    if(skipped)skipIntroSound();
     el.classList.remove('gated');el.classList.add('out');
     document.documentElement.classList.toggle('still',!MO());
     if(MO())burst(innerWidth/2,innerHeight/2,24,7);
@@ -1183,7 +1282,7 @@ function playIntro(replay){
   function run(sound){
     if(started||done)return;started=true;
     el.classList.remove('gated');const g=el.querySelector('.gate');if(g)g.remove();
-    if(sound)INTRO_SFX.splash();
+    INTRO_SND=null;if(sound)startIntroSound();
     setTimeout(()=>{if(!done)el.addEventListener('click',()=>dismiss(true))},60);
     later(()=>dismiss(false),U.motion?2500:500);
   }
@@ -1195,8 +1294,8 @@ function playIntro(replay){
 
 /* ---------- adaptive graphics quality ---------- */
 const TIERS=['lite','balanced','high'];
-/* phones: the classic glass themes (Aurora, Ocean, Midnight, Daylight) run in Balanced graphics unless the user picked a Graphics mode by hand */
-const GLASS=['aurora','ocean','midnight','daylight'];
+/* phones: the classic glass themes (Midnight, Daylight) run in Balanced graphics unless the user picked a Graphics mode by hand */
+const GLASS=['midnight','daylight'];
 const forceBal=()=>!!window.IS_PHONE&&GLASS.includes(U.theme)&&!U.qmUser;
 function setTier(t){const d=document.documentElement;if(forceBal())t='balanced';else if(FLAT.includes(U.theme)&&U.qm!=='lite')t='high';if(d.dataset.q===t)return;d.dataset.q=t;applyUI();if(!MO())stopFx();BGC.sync()}
 function hintTier(){const n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
@@ -1217,9 +1316,9 @@ async function tune(force){if(U.qm!=='auto'||document.hidden)return;const c=stor
   store.set('csq-tier',{tier:t,ts:Date.now(),med:Math.round(m.med*10)/10});setTier(t)}
 /* watchdog: sustained long frames (thermal throttling, battery saver) step the quality down once */
 let JK=[],JD=0;const JT0=performance.now();
-/* lag hint: after repeated slow frames, offer the flat, opaque Classic Indigo Slate theme (once a day at most) */
-/* phones are offered Light, the same flat theme they start on; desktops get Classic Indigo. Nothing is offered when a flat theme is already on, since no lighter one exists */
-const LAGT=window.IS_PHONE?'light':'classic-indigo',LAGN=window.IS_PHONE?'Light':'Classic Indigo';let LK=[],LH=0;
+/* lag hint: after repeated slow frames, offer a flat, opaque theme (once a day at most) */
+/* phones are offered Light, the same flat theme they start on; desktops get Dark. Nothing is offered when a flat theme is already on, since no lighter one exists */
+const LAGT=window.IS_PHONE?'light':'dark',LAGN=window.IS_PHONE?'Light':'Dark';let LK=[],LH=0;
 function lagHint(n){if(LH||FLAT.includes(U.theme)||!THEMES.some(t=>t[0]===LAGT))return;
   const z=store.get('csq-lagask');if(z&&Date.now()-z<864e5)return;
   LK=LK.filter(x=>n-x<10000);LK.push(n);if(LK.length<5)return;LH=1;store.set('csq-lagask',Date.now());
@@ -1291,7 +1390,7 @@ async function boot(){
     app.innerHTML=`<p style="padding:32px 8px;text-align:center">${location.protocol==='file:'?'This copy needs a web server. To open the quiz straight from disk, use dist/cs-quiz-offline.html.':'Could not load the question bank. <button class="btn p sm" onclick="location.reload()">Retry</button>'}</p>`;
     return;
   }
-  for(const t of M.topics){TOPICS[t.id]=t.title;TIDS.push(t.id);if(t.ai)AIS.add(t.id);if(t.lec)LECN[t.id]=t.lec}
+  for(const t of M.topics){TOPICS[t.id]=t.title;TIDS.push(t.id);if(t.ai||t.bank)AIS.add(t.id);if(t.bank)SFS.add(t.id);if(t.lec)LECN[t.id]=t.lec}
   loadPrefs();applyUI();render();odoAll();playIntro(false);afterIntro(()=>startTour(false));
   restore().catch(e=>{console.error(e);toast('Could not load your saved progress. Reload to try again.')});
   if(S.topic)prefetch(S.topic);
@@ -1329,10 +1428,12 @@ async function factoryReset(){
 
 /* ---------- first-visit spotlight tutorial (skippable, replayable from Settings) ---------- */
 const TOUR_STEPS=[
-  {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All topics, or the mixed AI practice tabs. Your best score shows on each card.'},
-  {sel:['#app [data-act="start"]'],t:'Shuffle and practise',d:'Shuffle questions, filter to past final-exam questions only, then start. Keys: 1–4 answer, ← → move, F flag.'},
-  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'Pick Fusion, Aurora, Ocean, Midnight, Daylight, or the flat Classic Indigo Slate, Light, Dark and AMOLED Black.'},
-  {modal:1,sel:['.modal .themes .topt'],t:'Performance tip',d:'Glass themes like this one look great but cost more power.',w:'⚠️ Themes other than the flat ones (Classic Indigo Slate, Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Classic Indigo Slate (Full graphics) is recommended for best performance.'},
+  {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All Lectures, or one of the extra practice tabs. Your best score shows on each card.'},
+  {sel:['#app [aria-label="Show answers"]'],up:1,t:'Practice or Exam',d:'Practice shows each answer straight away. Exam saves them for the end, but with animations on, a right first pick still sets off confetti.'},
+  {sel:['#app [data-act="start"]'],t:'Start your quiz',d:'Questions keep their original order unless you switch shuffle on. You can also pick past final-exam questions only. Keys: 1–4 answer, ← → move, F flag.'},
+  {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'Pick Fusion, Fusion Dark, Midnight, Daylight, or the flat Light, Dark and AMOLED Black.'},
+  {modal:1,sel:['.modal .hue'],t:'Accent colour',d:'Drag around the wheel to change the blue in every theme. Original blue puts it back.'},
+  {modal:1,sel:['.modal .themes .topt'],t:'Performance tip',d:'Glass themes like this one look great but cost more power.',w:'⚠️ Themes other than the flat ones (Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Dark (Full graphics) is recommended for best performance.'},
   {modal:1,sel:['.modal .fs'],up:1,t:'Text size',d:'Use A− and A+ to resize all text, including settings and code blocks. Code views also have their own size buttons.'},
   {modal:1,sel:['.modal .pwa'],t:'Install it like an app',d:'Tap Install App here to add it to your PC or phone home screen (or use the install icon in the Chrome/Edge address bar). On iPhone: Share, then Add to Home Screen. It then works offline.'},
 ];
