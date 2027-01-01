@@ -17,18 +17,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* graphics tier and saved theme, applied before first paint (GPU detection runs later, in app.js) */
 /* phones: classic glass themes start in Balanced graphics unless the user chose a Graphics mode by hand */
+try{if(localStorage.getItem('csq-lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl'}}catch(e){}
 window.IS_PHONE=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600)||/iPhone|iPod|Android.+Mobile|Windows Phone|Mobile.+Firefox/i.test(navigator.userAgent);
 try{if(window.IS_PHONE)document.documentElement.classList.add('phone')}catch(e){}
 try{(function(){var d=document.documentElement,T='balanced',r={};try{r=JSON.parse(localStorage.getItem('csq-ui'))||{}}catch(e){}
 r.theme={aurora:'midnight',ocean:'midnight','classic-indigo':'dark'}[r.theme]||r.theme;
+/* phones without a hand-picked theme follow the system: Light, or AMOLED Black in dark mode (same rule as app.js) */
+/* PCs without a hand-picked theme start on Fusion Dark */
+if(!(typeof r.themeUser==='boolean'?r.themeUser:!(!r.theme||r.theme==='light'||(r.pd!==true&&r.theme==='fusion'))))r.theme=window.IS_PHONE?(matchMedia('(prefers-color-scheme: dark)').matches?'amoled':'light'):'fusion-dark';
 var fz=[.9,1,1.12,1.25,1.4][r.fs];if(fz)d.style.setProperty('--fs',fz);
 if(r.qm==='lite')T='lite';else if(r.qm==='full'||!r.qm||!r.theme||/^(light|dark|amoled)$/.test(r.theme))T='high';else if(r.qm==='balanced')T='balanced';else{var c=null;try{c=JSON.parse(localStorage.getItem('csq-tier'))}catch(e){}
 if(c&&/^(high|balanced|lite)$/.test(c.tier)&&Date.now()-c.ts<12096e5)T=c.tier;else{var n=navigator,m=n.deviceMemory,p=n.hardwareConcurrency||4;
 T=(m&&m<=2)||p<=2?'lite':(n.connection&&n.connection.saveData)||(m&&m<=4)||p<=4||matchMedia('(hover:none),(pointer:coarse)').matches?'balanced':'high'}}
 if(window.IS_PHONE&&/^(midnight|daylight)$/.test(r.theme||'')&&!(typeof r.qmUser==='boolean'?r.qmUser:(r.qm&&r.qm!=='full')))T='balanced';
 d.dataset.q=T;d.classList.toggle('lite',T==='lite');
-/* phones default to the flat Light theme (fastest). Saves from before this rule (pd flag missing) that still hold the old default, Fusion, move to Light once */
-var th=window.IS_PHONE?((r.pd!==true&&(!r.theme||r.theme==='fusion'))?'light':(r.theme||'light')):(r.theme||'fusion');if(/^(midnight|daylight|light|dark|amoled)$/.test(th))d.dataset.theme=th;
+var th=r.theme||'fusion-dark';if(/^(midnight|daylight|light|dark|amoled)$/.test(th))d.dataset.theme=th;
 else if(th==='fusion'||th==='fusion-dark'){var bg=th==='fusion'?'#ebeef2':'#000';d.dataset.theme='fusion';d.dataset.look='fusion';if(th==='fusion-dark')d.dataset.tone='dark';d.style.background=bg;
  var f=document.getElementById('cssfx'),k=document.getElementById('css-crit'),a=document.getElementById('appcss');if(f)f.media='all';if(k)k.media='not all';if(a)a.media='not all';
  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=bg}})()}catch(e){}</script>
@@ -40,7 +43,7 @@ else if(th==='fusion'||th==='fusion-dark'){var bg=th==='fusion'?'#ebeef2':'#000'
 body{background:var(--bg);color:var(--ink);font:15px/1.6 "Space Grotesk",Cairo,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1160px;margin:0 auto;padding:14px 16px 60px}
 .bar{position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px}
-.brand{display:flex;align-items:center;gap:11px;background:none;border:0;text-align:left;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;background:none;border:0;text-align:start;min-width:0}
 .logo{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font:800 16px "Space Grotesk",sans-serif;color:var(--on-acc);background:linear-gradient(135deg,var(--acc),var(--acc2))}
 .brand b{display:block;font:700 16px/1.25 "Space Grotesk",sans-serif}
 .brand>i{display:none}
@@ -54,7 +57,7 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 "Space Grotesk",Cairo,s
 .wrap{padding-bottom:100px}
 }
 @media (max-width:600px){
-.wrap{padding-left:11px;padding-right:11px}
+.wrap{padding-inline-start:11px;padding-inline-end:11px}
 .topics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }
 :root{--accent:var(--acc);--accent-h:var(--acc2);--gold:var(--warn);--ink-2:var(--ink);--ink-3:var(--mut);--canvas:var(--bg);--surface:var(--glass);--surface-2:var(--code);--stack:var(--glass);--hover:var(--line);--hair:var(--line);--hair-s:var(--line);--soft:color-mix(in srgb,var(--acc) 18%,transparent);--ring:color-mix(in srgb,var(--acc) 50%,transparent);--on:var(--on-acc);--ty:var(--b3);--code-bg:var(--code);--code-ink:var(--ink);--code-ln:var(--mut);--orn:transparent;--sheen:var(--glass);--serif:"Space Grotesk",Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Space Grotesk",Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--t:.2s ease;--ease:cubic-bezier(.2,.8,.2,1);--sh-xs:none;--sh-sm:0 8px 22px rgba(2,3,18,.22);--sh-md:var(--shadow);--sh-pop:var(--shadow)}
@@ -68,12 +71,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 "Space Grotesk",Cairo,s
 .credit b{color:var(--ink);font-weight:700}
 .sk{min-height:154px;border-radius:20px;border:1px solid var(--line,#ffffff22);background:var(--glass,#ffffff0d)}#app>.home{margin-top:24px}
 </style>
-<link id="cssfx" rel="stylesheet" href="fusion.css?v=9" media="not all">
-<link id="extras" rel="stylesheet" href="extras.css?v=21">
-<link id="appcss" rel="stylesheet" href="app.css?v=16" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
-<noscript><link rel="stylesheet" href="app.css?v=16"></noscript>
-<link rel="stylesheet" href="refine.css?v=11">
-<script src="app.js?v=40" defer></script>
+<link id="cssfx" rel="stylesheet" href="fusion.css?v=10" media="not all">
+<link id="extras" rel="stylesheet" href="extras.css?v=23">
+<link id="appcss" rel="stylesheet" href="app.css?v=17" media="print" onload="this.media=document.documentElement.dataset.look==='fusion'?'not all':'all'">
+<noscript><link rel="stylesheet" href="app.css?v=17"></noscript>
+<link rel="stylesheet" href="refine.css?v=14">
+<script src="app.js?v=44" defer></script>
+<script src="i18n.js?v=2" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -84,12 +88,13 @@ body{background:var(--bg);color:var(--ink);font:15px/1.6 "Space Grotesk",Cairo,s
     <button class="ib" id="srch" data-act="search" title="Search all questions (Ctrl+K)" aria-label="Search all questions"></button>
     <button class="ib" id="kbd" data-act="keys" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
     <button class="ib" id="snd" data-act="sound"></button>
+    <button class="ib" id="lng" type="button" title="التبديل إلى العربية" aria-label="التبديل إلى العربية" lang="ar">ع</button>
     <button class="ib" id="thm" data-act="theme" title="Color theme" aria-label="Color theme" aria-haspopup="menu" aria-expanded="false"></button>
     <button class="ib" id="set" data-act="settings" title="Settings" aria-label="Settings"></button>
     <div class="pop" id="pop" role="menu" aria-label="Choose theme" hidden></div>
   </header>
   <main id="app"><div class="home" aria-busy="true" aria-label="Loading"><div class="topics"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div></div></main>
-  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20261230-i</footer>
+  <footer class="credit">Made by <b>MohamedElshora</b> · v3 · build 20270101-b</footer>
 </div>
 <div class="glass dock off" id="dock" hidden><span></span><button class="btn p sm" data-act="start">Start quiz</button></div>
 <canvas id="fx" aria-hidden="true"></canvas>

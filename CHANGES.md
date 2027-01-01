@@ -1,3 +1,9 @@
+# C# MCQ Quiz: summary of changes (1 Jan 2027)
+
+- **Language popup:** on the first visit, after the startup animation and before the tutorial, you choose العربية or English. It doesn't return once a language is saved.
+- **Tutorial:** new first step showing the language button. Fixed the "Practice or Exam" step, which was skipped in Arabic.
+- **PC default theme:** Fusion Dark (was Fusion). A theme picked by hand is kept. Phones are unchanged.
+
 # C# MCQ Quiz: summary of changes (30 Dec 2026)
 
 ## Fonts
@@ -158,3 +164,23 @@ Include `fonts/` and `refine.css`. The default themes are unchanged: Fusion on d
 - The Start step now says shuffle is off unless switched on.
 - People who already finished the tutorial can replay it from Settings.
 - Files: `app.js`, `index.html`, `sw.js` and the rebuilt offline file.
+
+## Update: teal default, solid bottom bar (31 Dec 2026, build 20261231-a)
+- The default accent is now teal (hue 289 on the wheel). "Original blue" still switches to blue.
+- Visitors who never picked a colour move to teal once; a picked colour is kept.
+- Fixed the see-through bottom bar in Fusion Dark on Balanced graphics, where question numbers showed through it.
+
+## Update: phone default and heavy-theme warning (31 Dec 2026, build 20261231-b)
+- Phones now start on Light, or AMOLED Black when the phone is in dark mode, and follow that setting until a theme is picked.
+- Phones saved on Light (the old default) follow the new rule too.
+- Switching to a heavier theme (flat to glass or Fusion, glass to Fusion) shows a large warning first. Keeping the current theme is the highlighted choice.
+- The lag prompt on phones offers the same theme as the default.
+
+## Build 20270101-a: English / Arabic
+
+- New button in the top bar (**ع** / **EN**) and a **Language** row in Settings. The choice is remembered. English is the default.
+- Arabic translates the site's own text (menus, buttons, dialogs, tutorial, results, stats, messages) and lays the page out right-to-left.
+- Left as written: questions, options, code, explanations, lecture titles, topic-set names and the "C# MCQ Quiz" name.
+- In Arabic, "next" is on the left, so the arrow keys and swipe direction mirror too.
+- New files: `i18n.js` (all Arabic wording; edit it there), `fonts/cairo-arabic.woff2` + licence, so Arabic also works offline.
+- When app.js gets new on-screen text, add its Arabic line to `i18n.js`, otherwise it shows in English.

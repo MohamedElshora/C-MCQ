@@ -111,11 +111,11 @@ html.phone[data-theme=fusion]{--rim-t:rgba(244,114,182,.30);--rim-l:rgba(165,160
 html.phone[data-theme=midnight]{--rim-t:rgba(255,255,255,.16);--rim-l:rgba(255,255,255,.09);--catch:rgba(255,255,255,.10)}
 html.phone[data-theme=daylight]{--rim-t:rgba(255,255,255,.95);--rim-l:rgba(255,255,255,.80);--catch:rgba(255,255,255,.90)}
 html.phone:not(.lite):is([data-theme=fusion],[data-theme=midnight],[data-theme=daylight]) :is(.glass:not(.launch),.qcard,.qt,.anchor){
-  border-top-color:var(--rim-t);border-left-color:var(--rim-l);
+  border-top-color:var(--rim-t);border-inline-start-color:var(--rim-l);
   box-shadow:inset 0 1px 0 var(--catch),var(--shadow,var(--sh-md))}
 
 html.phone[data-look=classic]:not(.lite):is([data-theme=midnight],[data-theme=daylight]) .launch.glass{
-  border-top-color:var(--rim-t);border-left-color:var(--rim-l);
+  border-top-color:var(--rim-t);border-inline-start-color:var(--rim-l);
   box-shadow:inset 0 1px 0 var(--catch),var(--shadow,var(--sh-md))}
 
 /* no box-shadow in transitions: transform/opacity/colour only */
@@ -163,3 +163,9 @@ html pre.code .t-n{color:var(--vs-n)}
 html pre.code .t-c{color:var(--vs-c);font-style:normal}
 html pre.code .t-p{color:var(--vs-p)}
 html pre.code .cl::before{color:var(--vs-num);opacity:1}
+/* first-visit language picker */
+#lang-pick{z-index:60}
+#lang-pick .modal{text-align:center}
+#lang-pick h2{font-size:1.35em;line-height:1.5}
+#lang-pick .lp-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+#lang-pick .btn{min-height:52px;justify-content:center;font-size:1.1em}

@@ -23,6 +23,7 @@ def sub_once(pattern, repl, text):
 def main():
     read = lambda p: (ROOT / p).read_text(encoding="utf-8")
     html, css, js = read("index.html"), read("app.css"), read("app.js")
+    i18n = read("i18n.js")
     fcss = read("fusion.css")
     xcss = read("extras.css")
     rcss = re.sub(r'url\("(fonts/[^"]+\.woff2)"\)',
@@ -33,9 +34,10 @@ def main():
     # "<\/" is the same JSON string, but cannot close the surrounding <script>
     bundle = json.dumps({"manifest": manifest, "topics": topics},
                         ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    if "</script" in js.lower():
+    if "</script" in (js + i18n).lower():
         raise SystemExit("app.js contains '</script', which would break the inline bundle")
 
+    html = sub_once(r'<script src="i18n\.js[^"]*" defer></script>\n?', "", html)
     html = sub_once(r'<noscript><link rel="stylesheet" href="app\.css[^>]*></noscript>\n?', "", html)
     html = sub_once(r'<link id="appcss"[^>]*>', f'<style id="appcss" media="all">{css}</style>', html)
     # Fusion look: its sheet stays switched off (media="not all") until that theme is picked
@@ -48,7 +50,7 @@ def main():
     html = sub_once(r'<script src="app\.js[^"]*" defer></script>\n?', "", html)
     # inline scripts ignore "defer", so the code goes at the end of <body>
     html = sub_once(r"</body>", f'<script id="offline-bundle" type="application/json">{bundle}</script>\n'
-                                f"<script>{js}</script>\n</body>", html)
+                                f"<script>{js}</script>\n<script>{i18n}</script>\n</body>", html)
 
     out = ROOT / "dist" / "cs-quiz-offline.html"
     out.parent.mkdir(exist_ok=True)

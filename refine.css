@@ -242,3 +242,40 @@ html[data-look] .launch option{background:var(--solid);color:var(--ink)}
 .wheel i{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45);transform:rotate(var(--a)) translateY(-56px)}
 .wheel b{position:absolute;inset:42px;border-radius:50%}
 .wheel:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- bottom bars: never see-through, on any theme or graphics level ----------
+   !important because the Fusion Dark glass gradient is more specific than the earlier rule and left these bars clear on Balanced. */
+html[data-look] :is(.abar.glass,.dock.glass){background:color-mix(in srgb,var(--solid) 97%,transparent)!important}
+/* the one exception keeps its frosted blur: phones on Full graphics, glass themes */
+html.phone[data-q=high]:not(.lite):is([data-theme=fusion],[data-theme=midnight],[data-theme=daylight])[data-look] :is(.abar.glass,.dock.glass){background:color-mix(in srgb,var(--solid) 84%,transparent)!important}
+
+/* ---------- warning before switching to a heavier theme ---------- */
+html[data-look] .ov .modal.heavy{width:min(480px,100%);padding:28px 24px;text-align:center;border:2px solid var(--warn)!important;max-height:calc(100vh - 32px);overflow-y:auto}
+.modal.heavy .hv-ic{width:64px;height:64px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:700;color:var(--warn);border:3px solid var(--warn)}
+html[data-look] .modal.heavy h2{font-size:24px;line-height:1.25;margin:0 0 12px}
+.modal.heavy p{margin:0 0 10px;font-size:15px;line-height:1.55}
+.modal.heavy ul{margin:0 0 12px;padding:12px 14px 12px 32px;text-align:start;font-size:15px;line-height:1.7;border-radius:11px;background:color-mix(in srgb,var(--warn) 12%,transparent)}
+html[data-look] .modal.heavy .acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:18px}
+html[data-look] .modal.heavy .acts .btn{width:100%;min-height:46px;justify-content:center}
+
+/* ---------- Arabic (right-to-left). The course content itself stays left-to-right. ---------- */
+@font-face{font-family:Cairo;font-style:normal;font-weight:200 1000;font-display:swap;src:url("fonts/cairo-arabic.woff2") format("woff2");unicode-range:U+600-6FF,U+750-77F,U+FB50-FDFF,U+FE70-FEFF}
+#lng{font:700 15px/1 "Space Grotesk",Cairo,system-ui,sans-serif}
+#lng[lang=ar]{font-size:17px;padding-bottom:5px}
+/* Arabic letters join up: letter spacing and uppercasing would break the words apart */
+html[dir=rtl] *:not(code,pre,code *,pre *,kbd){letter-spacing:0!important}
+html[dir=rtl] :is(code,pre,kbd,.qcode){direction:ltr;text-align:left;unicode-bidi:isolate}
+html[dir=rtl] :is(.qcard h2,.qcard .opts,.xa,.xr,.rv summary,.rv .body,.sr,.brand b,.logo,.sp-term,#pct,.ring b,.hr b){direction:ltr}
+/* logos, counters and "3 / 45" style figures keep their order */
+html[dir=rtl] :is(.mono,.glyph,.sp-badge,.lnum,.num,.fig,.pcn,.metric b,#qpos,.hr .tx,.hp,.fs,#tm,#tm2,#tour-n,.row>div>span){direction:ltr;unicode-bidi:isolate}
+/* rolling digits are separate boxes: keep them in reading order */
+html[dir=rtl] :has(>.od){direction:ltr;unicode-bidi:isolate}
+html[dir=rtl] input[type=checkbox]{transform:scaleX(-1)}
+html[dir=rtl] :is(.qcard h2,.rv .body,.xr){text-align:left}
+html[dir=rtl] .xr li>em{direction:rtl}
+/* "back" points right and "next" points left */
+html[dir=rtl] :is([data-act=prev],[data-act=next],[data-act=home].ib) .i,html[dir=rtl] :is(.go,.pr)>span[aria-hidden]{transform:scaleX(-1)}
+html[dir=rtl] :is(.go,.pr)>span[aria-hidden]{display:inline-block}
+html[dir=rtl] .bk svg{transform:rotate(-90deg)}
+html[dir=rtl][data-look] :is(.qt,.btn.big)::after{content:"←"}
+html[dir=rtl][data-look] .links a::after{content:"↖"}

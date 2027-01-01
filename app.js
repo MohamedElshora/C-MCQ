@@ -175,12 +175,16 @@ const rafEv=fn=>{let e0=null,q=0;return e=>{e0=e;if(q)return;q=requestAnimationF
 let FXR=1;const FXD=()=>Math.max(.75,Math.min(tier()==='high'?2:1.5,devicePixelRatio||1)*FXR);
 const MO=()=>U.motion&&!LITE();
 const FS=[.9,1,1.12,1.25,1.4],CS=[12,13.5,15,17.5,21,26];
-/* theme default: phones start on the flat Light theme, everything else on Fusion. pd = "phone default already applied" */
-const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?'light':'fusion',pd:true,finalOnly:false,hue:0,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
+/* theme default: phones follow the system setting with the two fastest themes (Light, or AMOLED Black in dark mode)
+   until a theme is picked by hand (themeUser); everything else (PCs) starts on Fusion Dark */
+const DARK_MQ=matchMedia('(prefers-color-scheme: dark)');
+const phoneDefault=()=>DARK_MQ.matches?'amoled':'light';
+const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?phoneDefault():'fusion-dark',themeUser:false,pd:true,finalOnly:false,hue:289,hd:true,sound:true,vol:60,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,auto:false,isound:true,mode:'practice',len:0,cfs:2,cwrap:false};
 (()=>{const r=store.get('csq-ui');if(!r)return;
   const th=RETIRED[r.theme]||r.theme;if(THEMES.some(t=>t[0]===th))U.theme=th;
-  /* one-time move for phones whose save still holds the old default (Fusion): they get Light, and a later hand-picked Fusion sticks */
-  const mig=!!window.IS_PHONE&&r.pd!==true;if(mig&&(!THEMES.some(t=>t[0]===th)||th==='fusion'))U.theme='light';
+  /* saves from before the flag: a theme that differs from the old defaults was picked by hand */
+  U.themeUser=typeof r.themeUser==='boolean'?r.themeUser:!(!th||th==='light'||(r.pd!==true&&th==='fusion'));
+  if(!U.themeUser)U.theme=window.IS_PHONE?phoneDefault():'fusion-dark';
   for(const k of ['sound','motion','auto','strip','isound'])if(typeof r[k]==='boolean')U[k]=r[k];
   if(/^(auto|full|balanced|lite)$/.test(r.qm))U.qm=r.qm;
   /* older saves have no flag: anything other than the default 'full' must have been picked by hand */
@@ -188,15 +192,15 @@ const U={qm:'full',qmUser:false,fs:1,strip:true,theme:window.IS_PHONE?'light':'f
   if(r.vol>=0&&r.vol<=100)U.vol=+r.vol;
   if(Number.isInteger(r.fs)&&r.fs>=0&&r.fs<=4)U.fs=r.fs;
   if(r.mode==='exam'||r.mode==='practice')U.mode=r.mode;
-  if(Number.isInteger(r.hue)&&r.hue>=0&&r.hue<360)U.hue=r.hue;
+  /* a saved 0 from before the teal default is just the old default, so it moves over once; any other pick is kept */
+  if(Number.isInteger(r.hue)&&r.hue>=0&&r.hue<360&&(r.hd===true||r.hue))U.hue=r.hue;
   if([0,10,20,40].includes(r.len))U.len=r.len;
   if(Number.isInteger(r.cfs)&&r.cfs>=0&&r.cfs<=5)U.cfs=r.cfs;if(typeof r.cwrap==='boolean')U.cwrap=r.cwrap;if(typeof r.finalOnly==='boolean')U.finalOnly=r.finalOnly;
-  if(mig)store.set('csq-ui',U);   /* saved after every field is read, so nothing is overwritten with defaults */
 })();
 const saveUI=()=>store.set('csq-ui',U);
 /* ---------- accent colour ----------
-   The wheel turns only the hue of the blue family, in OKLCH: lightness and strength stay as designed, so contrast and the
-   feel of each theme hold for every pick. Greens, reds, ambers and the code colouring are left alone. U.hue 0 = original. */
+   The stylesheets are written in blue; the wheel (and the teal default) turns only the hue of that family, in OKLCH: lightness and strength stay as designed, so contrast and the
+   feel of each theme hold for every pick. Greens, reds, ambers and the code colouring are left alone. U.hue 0 = original blue, 289 = default teal. */
 const COLOR_RE=/#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])|rgba?\([\d.,\s%\/]+\)/gi;
 const lin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,gam=v=>v<=.0031308?v*12.92:1.055*v**(1/2.4)-.055;
 function tintColor(str,shift){
@@ -233,6 +237,7 @@ function applyTint(){
   if(h!==tintNow){tintNow=h;PAL=null;SPR.clear();BGC.sync()}
 }
 addEventListener('load',()=>applyTint());
+queueMicrotask(()=>applyTint());
 /* the wheel itself: the top of the ring is the original blue */
 const WHEEL_BASE='#46688f';
 const wheelView=()=>`<div class="field hue"><span>Accent colour</span><div class="huerow"><div class="wheel" tabindex="0" role="slider" aria-label="Accent colour" aria-valuemin="0" aria-valuemax="359" aria-valuenow="${U.hue}" aria-valuetext="${U.hue?'Turned '+U.hue+' degrees from the original':'Original blue'}" style="background:conic-gradient(${Array.from({length:25},(_,i)=>tintColor(WHEEL_BASE,i*15%360)).join(',')})"><i style="--a:${U.hue}deg;background:${tintColor(WHEEL_BASE,U.hue)}"></i><b style="background:${tintColor(WHEEL_BASE,U.hue)}"></b></div><button class="btn sm" type="button" data-hue-reset>Original blue</button></div></div>`;
@@ -394,6 +399,7 @@ const ask=(title,text,yes)=>new Promise(res=>overlay(`<div class="glass modal" r
 function settings(){
   const w=overlay(`<div class="glass modal sheet" role="dialog" aria-modal="true" aria-labelledby="st">
     <div class="head"><h2 id="st">Settings</h2><button class="ib" data-close aria-label="Close settings">${icon('x')}</button></div>
+    <div class="sw"><span>Language</span><div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ar" lang="ar">العربية</button></div></div>
     <div class="field"><span>Theme</span><div class="themes">${themeList()}</div><p class="theme-perf-warn" role="note">⚠️ This theme uses heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Dark (Full graphics) is recommended for best performance.</p></div>
     ${wheelView()}
     <label class="sw">Sound effects<input type="checkbox" data-ui="sound" ${U.sound?'checked':''} data-focus></label>
@@ -415,11 +421,27 @@ function settings(){
   w.querySelector('[data-act="confirm-reset"]').addEventListener('click',resetAll);
   w.querySelector('[data-act="factory-reset"]').addEventListener('click',factoryReset);
   updateInstallUI();wireWheel(w);
-  w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm,true);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote();SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;setTheme(b.dataset.themePick);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',gfxOn(x.dataset.qm)));{const sm=w.querySelector('[data-qm]')?.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote()}w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
+  w.addEventListener('click',e=>{const g=e.target.closest('[data-qm]');if(g){setQM(g.dataset.qm,true);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===g));const sm=g.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote();SFX.pick();return}const b=e.target.closest('[data-theme-pick]');if(!b)return;const pick=b.dataset.themePick;
+    if(themeCost(pick)>themeCost(U.theme)){const y=w.querySelector('.modal').scrollTop;chooseTheme(pick,()=>{settings();const m=document.querySelector('.ov .modal');m.scrollTop=y;m.querySelector(`[data-theme-pick="${U.theme}"]`)?.focus({preventScroll:true})});return}
+    setTheme(pick);w.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',gfxOn(x.dataset.qm)));{const sm=w.querySelector('[data-qm]')?.closest('.sw').querySelector('small');if(sm)sm.textContent=gfxNote()}w.querySelectorAll('.th').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-checked',x===b)})});
   w.addEventListener('change',e=>{const k=e.target.dataset.ui;if(k){U[k]=e.target.checked;saveUI();applyUI();if(k==='motion'&&!MO())stopFx();SFX.pick()}else if('vol'in e.target.dataset)SFX.pick()});
   w.addEventListener('input',e=>{if('vol'in e.target.dataset){U.vol=+e.target.value;saveUI()}});
 }
-function setTheme(n){const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');else if(window.IS_PHONE||U.qm==='balanced')applyQM();SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
+/* 0 = flat themes, 1 = glass, 2 = Fusion. Moving up a level asks first. */
+const themeCost=n=>FLAT.includes(n)?0:GLASS.includes(n)?1:2;
+const themeName=n=>(THEMES.find(t=>t[0]===n)||[])[1];
+function chooseTheme(n,done){
+  if(themeCost(n)<=themeCost(U.theme)){setTheme(n);done(true);return}
+  SFX.tap();
+  overlay(`<div class="glass modal heavy" role="alertdialog" aria-modal="true" aria-labelledby="hvt" aria-describedby="hvd">
+    <div class="hv-ic" aria-hidden="true">!</div><h2 id="hvt">${themeName(n)} is a heavier theme</h2>
+    <div id="hvd"><p>It uses ${themeCost(n)===2?'the most':'more'} blur, glow and movement than ${themeName(U.theme)}. On phones and older computers it can:</p>
+    <ul><li>Stutter or lag while scrolling and answering</li><li>Drain the battery faster</li><li>Make the device run warm</li></ul>
+    <p>Light, Dark and AMOLED Black are the fastest.</p></div>
+    <div class="acts"><button class="btn p" data-close data-focus>Keep ${themeName(U.theme)}</button><button class="btn" data-yes>Switch to ${themeName(n)}</button></div></div>`,
+    yes=>{if(yes)setTheme(n);done(yes)});
+}
+function setTheme(n){U.themeUser=true;const d=document.documentElement;d.classList.add('theme-switching');U.theme=n;saveUI();applyUI();if(FLAT.includes(n)&&U.qm!=='lite')setTier('high');else if(window.IS_PHONE||U.qm==='balanced')applyQM();SFX.pick();requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.remove('theme-switching')))}
 function themeMenu(open){
   const p=$('#pop');p.hidden=!open;$('#thm').setAttribute('aria-expanded',open);
   if(!open)return;
@@ -874,7 +896,7 @@ const ACT={
   missed:()=>begin(S.qs.filter((q,k)=>S.ans[k]!==q.a),'missed',S.lbl),
   more:rvMore,
   filter:v=>{S.filter=v;SFX.tap();$$('[data-act=filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('#review').innerHTML=reviewList();rvWatch()},
-  lagyes:()=>{$$('.lagt').forEach(e=>e.remove());setTheme(LAGT);toast('Switched to '+(THEMES.find(t=>t[0]===LAGT)||[])[1])},lagno:()=>$$('.lagt').forEach(e=>e.remove()),sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{setTheme(v);const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5);themeMenu(false);$('#thm').focus()},
+  lagyes:()=>{$$('.lagt').forEach(e=>e.remove());setTheme(LAGT);toast('Switched to '+(THEMES.find(t=>t[0]===LAGT)||[])[1])},lagno:()=>$$('.lagt').forEach(e=>e.remove()),sound:toggleSound,theme:()=>themeMenu($('#pop').hidden),tpick:v=>{themeMenu(false);$('#thm').focus();chooseTheme(v,ok=>{$('#thm').focus();if(!ok)return;const r=$('#thm').getBoundingClientRect();burst(r.left+20,r.top+20,14,5)})},
   search:()=>{SFX.tap();openSearch()},star:toggleStar,stats:async()=>{SFX.tap();if(!await withData(0))return;S.view='stats';render();toTop()},
   dstar:async()=>{if(await withData(0))drill(starQs(),'star','Starred')},dwrong:async()=>{if(await withData(0))drill(wrongQs(),'wrong','Retry queue')},
   mfilter:v=>{S.mf=v;SFX.tap();$$('[data-act=mfilter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));$('.cells').innerHTML=mapCells()},
@@ -913,8 +935,10 @@ document.addEventListener('change',e=>{
 });
 /* swipe between questions on touch screens */
 let touch=null;
+/* right-to-left: "next" sits on the left, so arrow keys and swipes mirror with it */
+const dirx=()=>document.documentElement.dir==='rtl'?-1:1;
 document.addEventListener('touchstart',e=>{touch=S.view==='quiz'&&e.touches.length===1&&e.target.closest('#qc')&&!e.target.closest('pre')?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
-document.addEventListener('touchend',e=>{if(!touch||closeOv)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)goTo(S.i+(dx<0?1:-1))},{passive:true});
+document.addEventListener('touchend',e=>{if(!touch||closeOv)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.8)goTo(S.i+(dx<0?1:-1)*dirx())},{passive:true});
 document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('hid',document.hidden);if(document.hidden){saveProg();try{if(AC&&AC.state==='running')AC.suspend()}catch(e){}}});
 addEventListener('pagehide',saveProg);
 document.addEventListener('keydown',e=>{
@@ -939,8 +963,8 @@ document.addEventListener('keydown',e=>{
   else if(ch==='s'&&!e.repeat)toggleStar();
   else if(ch==='h')fifty();
   else if(ch==='v'&&S.qs[S.i]&&S.qs[S.i].c)openCode(S.qs[S.i].c);
-  else if(e.key==='ArrowRight')goTo(S.i+1);
-  else if(e.key==='ArrowLeft')goTo(S.i-1);
+  else if(e.key==='ArrowRight')goTo(S.i+dirx());
+  else if(e.key==='ArrowLeft')goTo(S.i-dirx());
 });
 
 /* ---------- round 2: search, stars, mastery, retry queue, live stats, filters, comfort ---------- */
@@ -1317,8 +1341,8 @@ async function tune(force){if(U.qm!=='auto'||document.hidden)return;const c=stor
 /* watchdog: sustained long frames (thermal throttling, battery saver) step the quality down once */
 let JK=[],JD=0;const JT0=performance.now();
 /* lag hint: after repeated slow frames, offer a flat, opaque theme (once a day at most) */
-/* phones are offered Light, the same flat theme they start on; desktops get Dark. Nothing is offered when a flat theme is already on, since no lighter one exists */
-const LAGT=window.IS_PHONE?'light':'dark',LAGN=window.IS_PHONE?'Light':'Dark';let LK=[],LH=0;
+/* phones are offered the same flat theme they start on; desktops get Dark. Nothing is offered when a flat theme is already on, since no lighter one exists */
+const LAGT=window.IS_PHONE?phoneDefault():'dark',LAGN=themeName(LAGT);let LK=[],LH=0;
 function lagHint(n){if(LH||FLAT.includes(U.theme)||!THEMES.some(t=>t[0]===LAGT))return;
   const z=store.get('csq-lagask');if(z&&Date.now()-z<864e5)return;
   LK=LK.filter(x=>n-x<10000);LK.push(n);if(LK.length<5)return;LH=1;store.set('csq-lagask',Date.now());
@@ -1391,7 +1415,7 @@ async function boot(){
     return;
   }
   for(const t of M.topics){TOPICS[t.id]=t.title;TIDS.push(t.id);if(t.ai||t.bank)AIS.add(t.id);if(t.bank)SFS.add(t.id);if(t.lec)LECN[t.id]=t.lec}
-  loadPrefs();applyUI();render();odoAll();playIntro(false);afterIntro(()=>startTour(false));
+  loadPrefs();applyUI();render();odoAll();playIntro(false);afterIntro(()=>chooseLanguage(()=>startTour(false)));
   restore().catch(e=>{console.error(e);toast('Could not load your saved progress. Reload to try again.')});
   if(S.topic)prefetch(S.topic);
   /* GPU detection waits for an idle moment, then can only lower the tier picked before first paint */
@@ -1428,11 +1452,12 @@ async function factoryReset(){
 
 /* ---------- first-visit spotlight tutorial (skippable, replayable from Settings) ---------- */
 const TOUR_STEPS=[
+  {sel:['#lng'],t:'Change the language',d:'Use this button any time to switch between English and العربية. You can also do it in Settings. Questions, code and answers stay as written.'},
   {sel:['#app .topics .card','#app .card'],t:'Pick a topic',d:'Choose a lecture, All Lectures, or one of the extra practice tabs. Your best score shows on each card.'},
-  {sel:['#app [aria-label="Show answers"]'],up:1,t:'Practice or Exam',d:'Practice shows each answer straight away. Exam saves them for the end, but with animations on, a right first pick still sets off confetti.'},
+  {sel:['#app .seg:has([data-act="mode"])'],up:1,t:'Practice or Exam',d:'Practice shows each answer straight away. Exam saves them for the end, but with animations on, a right first pick still sets off confetti.'},
   {sel:['#app [data-act="start"]'],t:'Start your quiz',d:'Questions keep their original order unless you switch shuffle on. You can also pick past final-exam questions only. Keys: 1–4 answer, ← → move, F flag.'},
   {modal:1,sel:['.modal .themes'],up:1,t:'Switch themes',d:'Pick Fusion, Fusion Dark, Midnight, Daylight, or the flat Light, Dark and AMOLED Black.'},
-  {modal:1,sel:['.modal .hue'],t:'Accent colour',d:'Drag around the wheel to change the blue in every theme. Original blue puts it back.'},
+  {modal:1,sel:['.modal .hue'],t:'Accent colour',d:'Drag around the wheel to change the accent colour in every theme. Original blue switches to blue.'},
   {modal:1,sel:['.modal .themes .topt'],t:'Performance tip',d:'Glass themes like this one look great but cost more power.',w:'⚠️ Themes other than the flat ones (Light, Dark, AMOLED Black) use heavier visual effects that may reduce frame rates or increase battery usage on mobile and low-end devices. Dark (Full graphics) is recommended for best performance.'},
   {modal:1,sel:['.modal .fs'],up:1,t:'Text size',d:'Use A− and A+ to resize all text, including settings and code blocks. Code views also have their own size buttons.'},
   {modal:1,sel:['.modal .pwa'],t:'Install it like an app',d:'Tap Install App here to add it to your PC or phone home screen (or use the install icon in the Chrome/Edge address bar). On iPhone: Share, then Add to Home Screen. It then works offline.'},
@@ -1521,6 +1546,27 @@ function startTour(force){
   const ok=idx();if(!ok.length){end();return}show(ok[0]);
 }
 
+/* ---------- first visit: pick a language (after the startup animation, before the tutorial) ---------- */
+/* i18n.js handles the data-lang click and saves the choice, so this only has to close itself */
+function chooseLanguage(then){
+  let chosen=true;try{chosen=localStorage.getItem('csq-lang')!==null}catch(e){}
+  if(chosen||S.view!=='home'||closeOv){then();return}
+  const w=document.createElement('div');w.className='ov';w.id='lang-pick';
+  w.innerHTML=`<div class="glass modal" role="dialog" aria-modal="true" aria-labelledby="lp-en lp-ar"><h2 id="lp-ar" lang="ar" dir="rtl">اختر لغتك</h2><h2 id="lp-en" lang="en" dir="ltr">Choose your language</h2><div class="lp-btns"><button type="button" class="btn" data-lang="ar" lang="ar" dir="rtl">العربية</button><button type="button" class="btn" data-lang="en" lang="en" dir="ltr">English</button></div></div>`;
+  document.body.append(w);
+  const block=$$('.wrap,.dock'),btns=[...w.querySelectorAll('button')];block.forEach(e=>e.inert=true);
+  /* a choice is required, so Escape and the page shortcuts do nothing here */
+  function onKey(e){
+    e.stopPropagation();
+    if(e.key==='Tab'||/^Arrow/.test(e.key)){e.preventDefault();btns[(btns.indexOf(document.activeElement)+1)%btns.length].focus()}
+    else if(e.key!=='Enter'&&e.key!==' ')e.preventDefault();
+  }
+  document.addEventListener('keydown',onKey,true);
+  w.addEventListener('click',e=>{if(!e.target.closest('[data-lang]'))return;
+    document.removeEventListener('keydown',onKey,true);block.forEach(e=>e.inert=false);w.remove();setTimeout(then,300)});
+  btns[0].focus({preventScroll:true});
+}
+
 /* ---------- installable app (PWA): offline shell + install button ---------- */
 let deferredInstallPrompt=null;
 const isInstalledStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1535,3 +1581,6 @@ addEventListener('appinstalled',()=>{deferredInstallPrompt=null;updateInstallUI(
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
 
 boot();
+
+/* a phone on the default theme keeps following the system's light/dark switch */
+if(DARK_MQ.addEventListener)DARK_MQ.addEventListener('change',()=>{if(window.IS_PHONE&&!U.themeUser){U.theme=phoneDefault();applyUI();setTier('high')}});
